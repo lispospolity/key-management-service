@@ -5,6 +5,7 @@ import app.dto.response.ErrorResponse;
 import app.dto.response.Response;
 import app.key.dto.UnwrapKeyResponse;
 import app.key.dto.WrapKeyResponse;
+import app.keystore.KekManager;
 import app.logging.Debug;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.stereotype.Service;
@@ -18,10 +19,10 @@ import java.security.NoSuchAlgorithmException;
 
 @Service
 public class KeyService {
-    private final Kek kek;
+    private final KekManager kekManager;
 
-    public KeyService(@NotNull Kek kek) {
-        this.kek = kek;
+    public KeyService(KekManager kekManager) {
+        this.kekManager = kekManager;
     }
 
     public Result wrap(String base64PlainDek, String keyId) {
@@ -32,6 +33,8 @@ public class KeyService {
             );
             return new Result(401, response);
         }
+
+        Kek kek = kekManager.getNewest();
 
         Cipher wrapper;
         try {
@@ -88,14 +91,6 @@ public class KeyService {
             return new Result(401, response);
         }
 
-        Cipher wrapper;
-        try {
-            wrapper = Cipher.getInstance("AES/KWP/NoPadding");
-            wrapper.init(Cipher.UNWRAP_MODE, kek);
-        } catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException ex) {
-            return serverError(ex);
-        }
-
         Envelope envelope;
         try {
             envelope = new Envelope(base64Envelope);
@@ -105,6 +100,23 @@ public class KeyService {
                     ex.getMessage()
             );
             return new Result(401, response);
+        }
+
+        Kek kek = kekManager.get(envelope.getKekVersion());
+        if (kek == null) {
+            Response response = new ErrorResponse(
+                    false,
+                    "Couldn't find a provided KEK version."
+            );
+            return new Result(401, response);
+        }
+
+        Cipher wrapper;
+        try {
+            wrapper = Cipher.getInstance("AES/KWP/NoPadding");
+            wrapper.init(Cipher.UNWRAP_MODE, kek);
+        } catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException ex) {
+            return serverError(ex);
         }
 
         try {

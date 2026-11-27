@@ -1,33 +1,42 @@
 package app.key;
 
+import app.config.AppConfig;
+import app.config.Env;
 import app.dto.Result;
 import app.dto.response.ErrorResponse;
 import app.key.dto.UnwrapKeyResponse;
 import app.key.dto.WrapKeyResponse;
+import app.keystore.FileKekStorage;
+import app.keystore.KekManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.crypto.*;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 
 public class KeyServiceTests {
+    private Path envPath = Paths.get("src/test/resources/key/.env");
+
     private Envelope wrapped1;
     private Dek unwrapped1;
-
-    private Kek kek;
 
     private KeyService keyService;
 
     private Cipher wrapper;
     private Cipher unwrapper;
     @BeforeEach
-    void setupKeys() throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IllegalBlockSizeException {
-        kek = new Kek(0);
+    void setupKeys() throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IllegalBlockSizeException, IOException {
+        KekManager kekManager = new KekManager(new FileKekStorage(new AppConfig(new Env(envPath, null))));
 
-        keyService = new KeyService(kek);
+        keyService = new KeyService(kekManager);
+
+        Kek kek = kekManager.getNewest();
 
         wrapper = Cipher.getInstance("AES/KWP/NoPadding");
         wrapper.init(Cipher.WRAP_MODE, kek);

@@ -21,7 +21,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 
 public class KeyServiceTests {
-    private Path envPath = Paths.get("src/test/resources/key/keyservice/.env");
+    private final Path envPath = Paths.get("src/test/resources/key/keyservice/.env");
 
     private Envelope wrapped1;
     private Dek unwrapped1;

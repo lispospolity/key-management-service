@@ -14,9 +14,9 @@ import java.nio.file.Paths;
 import java.util.Map;
 
 public class KekStoreTests {
-    private final Path nonexistentPath = Paths.get("src/test/resources/keystore/.env1");
-    private final Path existingPath = Paths.get("src/test/resources/keystore/.env2");
-    private final Path occupiedPath = Paths.get("src/test/resources/keystore/.env3");
+    private final Path nonexistentPath = Paths.get("src/test/resources/keystore/keystorage/.env1");
+    private final Path existingPath = Paths.get("src/test/resources/keystore/keystorage/.env2");
+    private final Path occupiedPath = Paths.get("src/test/resources/keystore/keystorage/.env3");
 
     FileKekStorage createStorage(Path path) throws IOException {
         Env env = new Env(path, null);
@@ -86,7 +86,7 @@ public class KekStoreTests {
         clearKeys2();
     }
     void deleteKeys1() throws IOException {
-        Path keys1 = Path.of("src/test/resources/keystore/keys1");
+        Path keys1 = Path.of("src/test/resources/keystore/keystorage/keys1");
 
         if (!Files.isDirectory(keys1)) return;
         Path key0 = keys1.resolve("kek-v0.bin");
@@ -98,6 +98,6 @@ public class KekStoreTests {
         Files.delete(keys1);
     }
     void clearKeys2() throws IOException {
-        Files.deleteIfExists(Path.of("src/test/resources/keystore/keys2/kek-v1.bin"));
+        Files.deleteIfExists(Path.of("src/test/resources/keystore/keystorage/keys2/kek-v1.bin"));
     }
 }

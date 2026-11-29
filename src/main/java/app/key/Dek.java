@@ -22,7 +22,7 @@ public class Dek implements Key {
     }
 
     /**
-     * @param base64Key
+     * @param base64Key - plain DEK bytes encoded in base 64
      * @throws IllegalArgumentException when the key is not 256bit (length is not 32 bytes)
      */
     public Dek(String base64Key) throws IllegalArgumentException {

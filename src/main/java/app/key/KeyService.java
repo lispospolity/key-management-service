@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
+import java.io.IOException;
 import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.NoSuchAlgorithmException;
@@ -141,6 +142,67 @@ public class KeyService {
             );
             return new Result(401, response);
         } catch (NoSuchAlgorithmException ex) { return serverError(ex); }
+    }
+
+    public Result rewrap(String base64Envelope, String keyId) {
+        Result unwrapResult = unwrap(base64Envelope, keyId);
+        if (!(unwrapResult.response() instanceof UnwrapKeyResponse unwrapResponse)) return unwrapResult;
+
+        Envelope inputEnvelope;
+        try {
+            inputEnvelope = new Envelope(base64Envelope);
+        } catch (IllegalArgumentException ex) {
+            Response response = new ErrorResponse(
+                    false,
+                    ex.getMessage()
+            );
+            return new Result(401, response);
+        }
+
+        Kek kek = null;
+        try {
+            if (kekManager.isNewest(inputEnvelope.getKekVersion())) kek = kekManager.createNewKek();
+            else {
+                for (int i = 1; i <= 3; i++) {
+                    kek = kekManager.get(inputEnvelope.getKekVersion() + i);
+                    if (kek != null) break;
+                }
+                Debug.log("Lots of empty holes between keys, not necessarily bad but worth looking into.");
+                if (kek == null) kek = kekManager.getNewest();
+            }
+        } catch (IOException ex) {
+            Debug.log("KEK creation failed during rewrap: " + ex);
+
+            Response response = new ErrorResponse(
+                    false,
+                    "Could not create a new KEK."
+            );
+            return new Result(503, response);
+        }
+        Dek unwrapped;
+        try {
+            unwrapped = new Dek(unwrapResponse.unwrappedKeyBase64());
+        } catch (IllegalArgumentException ex) { return serverError(ex); }
+
+        Cipher wrapper;
+        try {
+            wrapper = Cipher.getInstance("AES/KWP/NoPadding");
+            wrapper.init(Cipher.WRAP_MODE, kek);
+        } catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException ex) { return serverError(ex); }
+
+        try {
+            byte[] wrapped = wrapper.wrap(unwrapped);
+
+            Envelope envelope = new Envelope(Envelope.AES_ALGORITHM, kek.getVersion(), wrapped);
+
+            Response response = new WrapKeyResponse(
+                    true,
+                    keyId,
+                    envelope.toBase64(),
+                    "Successfully rewrapped the provided key."
+            );
+            return new Result(200, response);
+        } catch (InvalidKeyException | IllegalBlockSizeException ex) { return serverError(ex); }
     }
 
     private Result serverError(Exception ex) {

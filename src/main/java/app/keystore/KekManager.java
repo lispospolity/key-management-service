@@ -36,6 +36,10 @@ public class KekManager {
         return kekMap.get(latestVersion);
     }
 
+    public boolean isNewest(int version) {
+        return version == latestVersion;
+    }
+
     public Kek createNewKek() throws IOException {
         Kek newKek = new Kek(latestVersion + 1);
 

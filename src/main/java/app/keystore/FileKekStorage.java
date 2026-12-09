@@ -2,8 +2,7 @@ package app.keystore;
 
 import app.config.AppConfig;
 import app.key.Kek;
-import jakarta.annotation.Nullable;
-import org.springframework.stereotype.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,7 +14,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-@Component
 public class FileKekStorage {
     private final Path keysDirectory;
 

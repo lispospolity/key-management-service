@@ -1,14 +1,12 @@
 package app.keystore;
 
 import app.key.Kek;
-import jakarta.annotation.Nullable;
-import org.springframework.stereotype.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-@Component
 public class KekManager {
     private final FileKekStorage kekStorage;
 

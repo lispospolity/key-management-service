@@ -1,6 +1,5 @@
 package app.config;
 
-import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -8,7 +7,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
-@Component
 public class Env {
     private final List<String> lines;
     private Path env = Paths.get(".env");
@@ -29,7 +27,7 @@ public class Env {
         return Files.readAllLines(env);
     }
 
-    public String get(String prompt) {
+    private String get(String prompt) {
         for (String line : lines) {
             if (line.startsWith("#")) continue;
             if (!line.contains("=")) continue;

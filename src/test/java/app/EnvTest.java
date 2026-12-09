@@ -23,23 +23,6 @@ public class EnvTest {
     }
 
     @Test
-    void envGet() {
-        Assertions.assertEquals(
-                "hello_world",
-                env.get("TESTING_VALUE"));
-        Assertions.assertEquals(
-                "",
-                env.get("EMPTY_VALUE"));
-        Assertions.assertEquals(
-                "",
-                env.get("COMMENT"));
-        Assertions.assertEquals(
-                "",
-                env.get("WRITTEN_WRONG")
-        );
-    }
-
-    @Test
     void envGetOrDefault() {
         Assertions.assertEquals(
                 "hello_world",

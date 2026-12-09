@@ -1,10 +1,7 @@
 package app.config;
 
-import org.springframework.context.annotation.Configuration;
-
 import java.nio.file.Path;
 
-@Configuration
 public class AppConfig {
     public Path kekStoreDir;
 

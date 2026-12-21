@@ -19,6 +19,9 @@ public class Main {
     private static AppConfig appConfig;
 
     private static KekManager kekManager;
+
+    private static Server grpcServer;
+
     static void main(String[] args) {
         try {
             build(args);
@@ -37,5 +40,62 @@ public class Main {
         kekManager = new KekManager(kekStorage);
 
         KeyService keyService = new KeyService(kekManager);
+
+        grpcServer = NettyServerBuilder
+                .forPort(appConfig.grpcPort)
+                .addService(new KeyManagementServiceImpl(keyService, appConfig))
+                .build();
+
+        Debug.log("Starting the gRPC server.");
+        grpcServer.start();
+
+        try {
+            grpcServer.awaitTermination();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } finally {
+            onClose();
+        }
+    }
+
+    static void onClose() {
+        Debug.log("onClose called.");
+
+        Debug.log("Initiating graceful shutdown.");
+        grpcServer.shutdown();
+
+        try {
+            if (!grpcServer.awaitTermination(30, TimeUnit.SECONDS)) {
+                Debug.log("Graceful shutdown took more than 30 seconds, initiating forced shutdown.");
+
+                grpcServer.shutdownNow();
+            }
+        } catch (InterruptedException ex) {
+            Debug.log("Graceful shutdown was interrupted, initiating forced shutdown.");
+
+            Thread.currentThread().interrupt();
+            grpcServer.shutdownNow();
+        }
+
+        Debug.log("Writing down reportList.");
+        List<KekIntegrityReport> reportList = kekManager.getIntegrityReport();
+
+        boolean requiresSaving = false;
+        for (KekIntegrityReport report : reportList) {
+            if (report.getStatus() != KekIntegrityReport.Status.SUCCESS) {
+                requiresSaving = true;
+                break;
+            }
+        }
+
+        if (requiresSaving) {
+            kekManager.saveAll();
+            reportList = kekManager.getIntegrityReport();
+        }
+
+        Debug.log("Printing KEK reports...");
+        for (KekIntegrityReport report : reportList) {
+            Debug.log(report.toString());
+        }
     }
 }

@@ -21,7 +21,7 @@ public class KeyService {
 
     public enum KeyServiceError {
         SUCCESS,
-        INTERNAL_ERROR,
+        INTERNAL,
         INVALID_KEY,
         KEY_NOT_FOUND,
         INVALID_ENVELOPE,
@@ -221,6 +221,6 @@ public class KeyService {
                 false,
                 "Internal Server Error"
         );
-        return new Result(KeyServiceError.INTERNAL_ERROR, response);
+        return new Result(KeyServiceError.INTERNAL, response);
     }
 }

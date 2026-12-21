@@ -2,12 +2,14 @@ package app.keystore;
 
 import app.config.AppConfig;
 import app.key.Kek;
+import app.keystore.dto.KekIntegrityReport;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -84,5 +86,49 @@ public class FileKekStorage {
                 StandardOpenOption.CREATE_NEW,
                 StandardOpenOption.WRITE
                 );
+    }
+
+    public KekIntegrityReport checkKeyIntegrity(Kek kek) {
+        try {
+            Files.createDirectories(keysDirectory);
+
+            Path path = keysDirectory.resolve("kek-v"+kek.getVersion()+".bin");
+            if (!Files.exists(path)) {
+                return new KekIntegrityReport(
+                        kek.getVersion(),
+                        KekIntegrityReport.Status.FILE_NOT_FOUND,
+                        "File does not exist."
+                );
+            }
+            if (!Files.isReadable(path)) {
+                return new KekIntegrityReport(
+                        kek.getVersion(),
+                        KekIntegrityReport.Status.PERMISSIONS_ISSUE,
+                        "Could not read file."
+                );
+            }
+
+            byte[] bytes = Files.readAllBytes(path);
+
+            if (!Arrays.equals(kek.getEncoded(), bytes)) {
+                return new KekIntegrityReport(
+                        kek.getVersion(),
+                        KekIntegrityReport.Status.INCORRECT_KEY,
+                        "Contents of file do not match contents of KEK."
+                );
+            }
+
+            return new KekIntegrityReport(
+                    kek.getVersion(),
+                    KekIntegrityReport.Status.SUCCESS,
+                    "Key is stored correctly."
+            );
+        } catch (IOException ex) {
+            return new KekIntegrityReport(
+                    kek.getVersion(),
+                    KekIntegrityReport.Status.FAIL,
+                    "Failed to perform a check."
+            );
+        }
     }
 }

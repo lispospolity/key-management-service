@@ -4,7 +4,10 @@ import app.grpc.KeyManagementServiceGrpc;
 import app.grpc.WrapRequest;
 import app.grpc.WrapResponse;
 import app.key.KeyService;
+import app.key.dto.WrapKeyResponse;
+import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
+import app.dto.Result;
 
 public class KeyManagementServiceImpl
         extends KeyManagementServiceGrpc.KeyManagementServiceImplBase {
@@ -22,6 +25,37 @@ public class KeyManagementServiceImpl
             WrapRequest request,
             StreamObserver<WrapResponse> responseObserver
     ) {
+        Result result = keyService.wrap(request.getKey(), request.getKeyId());
 
+        switch (result.error()) {
+            case SUCCESS -> {
+                if (!(result.response() instanceof WrapKeyResponse serviceResponse)) return;
+
+                responseObserver.onNext(WrapResponse.newBuilder()
+                        .setEncryptedKey(serviceResponse.wrappedKeyBase64())
+                        .setKeyId(serviceResponse.keyId())
+                        .build()
+                );
+                responseObserver.onCompleted();
+            }
+            case INVALID_KEY, INVALID_ENVELOPE ->
+                    responseObserver.onError(
+                        Status.INVALID_ARGUMENT
+                                .withDescription(result.response().getMessage())
+                                .asRuntimeException()
+            );
+            case KEY_NOT_FOUND ->
+                    responseObserver.onError(
+                        Status.NOT_FOUND
+                                .withDescription(result.response().getMessage())
+                                .asRuntimeException()
+            );
+            case STORAGE_ERROR, INTERNAL, CRYPTOGRAPHIC_ERROR ->
+                    responseObserver.onError(
+                        Status.INTERNAL
+                                .withDescription(result.response().getMessage())
+                                .asRuntimeException()
+            );
+        }
     }
 }

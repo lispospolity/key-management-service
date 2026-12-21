@@ -19,6 +19,16 @@ import java.security.NoSuchAlgorithmException;
 public class KeyService {
     private final KekManager kekManager;
 
+    public enum KeyServiceError {
+        SUCCESS,
+        INTERNAL_ERROR,
+        INVALID_KEY,
+        KEY_NOT_FOUND,
+        INVALID_ENVELOPE,
+        CRYPTOGRAPHIC_ERROR,
+        STORAGE_ERROR
+    }
+
     public KeyService(KekManager kekManager) {
         this.kekManager = kekManager;
     }
@@ -29,7 +39,7 @@ public class KeyService {
                     false,
                     "Provided key cannot be empty."
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_KEY, response);
         }
 
         Kek kek = kekManager.getNewest();
@@ -49,7 +59,7 @@ public class KeyService {
                     false,
                     ex.getMessage()
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_KEY, response);
         }
 
         try {
@@ -63,20 +73,20 @@ public class KeyService {
                     envelope.toBase64(),
                     "Successfully wrapped key."
             );
-            return new Result(200, response);
+            return new Result(KeyServiceError.SUCCESS, response);
 
         } catch (IllegalBlockSizeException ex) {
             Response response = new ErrorResponse(
                     false,
                     "Provided key has an incorrect block size."
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_KEY, response);
         } catch (InvalidKeyException ex) {
             Response response = new ErrorResponse(
                     false,
                     "Provided key is invalid."
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_KEY, response);
         }
     }
 
@@ -86,7 +96,7 @@ public class KeyService {
                     false,
                     "Provided key cannot be empty."
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_ENVELOPE, response);
         }
 
         Envelope envelope;
@@ -97,7 +107,7 @@ public class KeyService {
                     false,
                     ex.getMessage()
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_ENVELOPE, response);
         }
 
         Kek kek = kekManager.get(envelope.getKekVersion());
@@ -106,7 +116,7 @@ public class KeyService {
                     false,
                     "Couldn't find a provided KEK version."
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.KEY_NOT_FOUND, response);
         }
 
         Cipher wrapper;
@@ -131,14 +141,14 @@ public class KeyService {
                     unwrappedKey.toBase64(),
                     "Successfully unwrapped key."
             );
-            return new Result(200, response);
+            return new Result(KeyServiceError.SUCCESS, response);
 
         } catch (InvalidKeyException ex) {
             Response response = new ErrorResponse(
                     false,
                     "Provided key is invalid."
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_ENVELOPE, response);
         } catch (NoSuchAlgorithmException ex) { return serverError(ex); }
     }
 
@@ -154,7 +164,7 @@ public class KeyService {
                     false,
                     ex.getMessage()
             );
-            return new Result(401, response);
+            return new Result(KeyServiceError.INVALID_ENVELOPE, response);
         }
 
         Kek kek = null;
@@ -166,6 +176,7 @@ public class KeyService {
                     if (kek != null) break;
                 }
                 Debug.log("Lots of empty holes between keys, not necessarily bad but worth looking into.");
+
                 if (kek == null) kek = kekManager.getNewest();
             }
         } catch (IOException ex) {
@@ -175,7 +186,7 @@ public class KeyService {
                     false,
                     "Could not create a new KEK."
             );
-            return new Result(503, response);
+            return new Result(KeyServiceError.STORAGE_ERROR, response);
         }
         Dek unwrapped;
         try {
@@ -199,7 +210,7 @@ public class KeyService {
                     envelope.toBase64(),
                     "Successfully rewrapped the provided key."
             );
-            return new Result(200, response);
+            return new Result(KeyServiceError.SUCCESS, response);
         } catch (InvalidKeyException | IllegalBlockSizeException ex) { return serverError(ex); }
     }
 
@@ -210,6 +221,6 @@ public class KeyService {
                 false,
                 "Internal Server Error"
         );
-        return new Result(500, response);
+        return new Result(KeyServiceError.INTERNAL_ERROR, response);
     }
 }

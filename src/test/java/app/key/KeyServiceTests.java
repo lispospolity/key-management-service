@@ -64,6 +64,8 @@ public class KeyServiceTests {
 
         Result result = keyService.wrap(unwrapped.toBase64(), id);
 
+        Assertions.assertEquals(KeyService.KeyServiceError.SUCCESS, result.error());
+
         WrapKeyResponse response = Assertions.assertInstanceOf(WrapKeyResponse.class, result.response());
 
         Envelope envelope = new Envelope(response.wrappedKeyBase64());
@@ -76,6 +78,8 @@ public class KeyServiceTests {
         String keyId = UUID.randomUUID().toString();
         Result result = keyService.wrap(null, keyId);
 
+        Assertions.assertEquals(KeyService.KeyServiceError.INVALID_KEY, result.error());
+
         Assertions.assertInstanceOf(ErrorResponse.class, result.response());
     }
 
@@ -84,6 +88,8 @@ public class KeyServiceTests {
         String keyId = UUID.randomUUID().toString();
 
         Result result = keyService.unwrap(wrapped0.toBase64(), keyId);
+
+        Assertions.assertEquals(KeyService.KeyServiceError.SUCCESS, result.error());
 
         UnwrapKeyResponse response = Assertions.assertInstanceOf(UnwrapKeyResponse.class, result.response());
 
@@ -96,6 +102,8 @@ public class KeyServiceTests {
         String keyId = UUID.randomUUID().toString();
         Result result = keyService.unwrap(null, keyId);
 
+        Assertions.assertEquals(KeyService.KeyServiceError.INVALID_ENVELOPE, result.error());
+
         Assertions.assertInstanceOf(ErrorResponse.class, result.response());
     }
 
@@ -103,6 +111,8 @@ public class KeyServiceTests {
     void rewrap_holeTest() {
         String keyId = UUID.randomUUID().toString();
         Result result = keyService.rewrap(wrapped0.toBase64(), keyId);
+
+        Assertions.assertEquals(KeyService.KeyServiceError.SUCCESS, result.error());
 
         WrapKeyResponse response = Assertions.assertInstanceOf(WrapKeyResponse.class, result.response());
 

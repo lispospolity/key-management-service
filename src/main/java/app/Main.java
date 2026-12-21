@@ -1,6 +1,5 @@
 package app;
 
-import app.api.KmsController;
 import app.config.AppConfig;
 import app.config.Env;
 import app.key.KeyService;
@@ -28,7 +27,5 @@ public class Main {
         KekManager kekManager = new KekManager(kekStorage);
 
         KeyService keyService = new KeyService(kekManager);
-
-        KmsController kmsController = new KmsController(keyService, appConfig);
     }
 }

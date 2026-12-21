@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "app.grpc";
+option java_outer_classname = "KeyManagementProto";
+
+service KeyManagementService {
+    rpc Wrap(WrapRequest) returns (WrapResponse);
+}
+
+message WrapRequest {
+    string key = 1;
+    string key_id = 2;
+}
+
+message WrapResponse {
+    string key_id = 1;
+    string encrypted_key = 2;
+}

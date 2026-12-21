@@ -3,6 +3,7 @@ package app.keystore;
 import app.config.AppConfig;
 import app.config.Env;
 import app.key.Kek;
+import app.keystore.dto.KekIntegrityReport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -78,6 +79,41 @@ public class KekStoreTests {
         Assertions.assertThrows(
                 IOException.class,
                 kekStorage::getAll);
+    }
+
+    @Test
+    void checkIntegrity_incorrectValue() throws IOException {
+        FileKekStorage storage = createStorage(existingPath);
+
+        Kek kek = new Kek(0);
+
+        KekIntegrityReport report = storage.checkKeyIntegrity(kek);
+
+        Assertions.assertFalse(report.isValid());
+    }
+
+    @Test
+    void checkIntegrity_nonexistentFile() throws IOException {
+        FileKekStorage storage = createStorage(existingPath);
+
+        Kek kek = new Kek(100);
+
+        KekIntegrityReport report = storage.checkKeyIntegrity(kek);
+
+        Assertions.assertFalse(report.isValid());
+    }
+
+    @Test
+    void checkIntegrity_success() throws IOException {
+        FileKekStorage storage = createStorage(existingPath);
+
+        Kek kek = new Kek(1);
+
+        storage.saveKey(kek);
+
+        KekIntegrityReport report = storage.checkKeyIntegrity(kek);
+
+        Assertions.assertTrue(report.isValid());
     }
 
     @AfterEach

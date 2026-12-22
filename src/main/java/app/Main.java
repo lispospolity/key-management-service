@@ -58,7 +58,7 @@ public class Main {
         }
     }
 
-    static void onClose() {
+    synchronized static void onClose() {
         Debug.log("onClose called.");
 
         Debug.log("Initiating graceful shutdown.");

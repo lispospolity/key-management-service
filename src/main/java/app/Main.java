@@ -70,17 +70,17 @@ public class Main {
 
         Debug.log("onClose called.");
 
-        Debug.log("Initiating graceful shutdown.");
+        Debug.log("Initiating graceful gRPC shutdown.");
         grpcServer.shutdown();
 
         try {
             if (!grpcServer.awaitTermination(30, TimeUnit.SECONDS)) {
-                Debug.log("Graceful shutdown took more than 30 seconds, initiating forced shutdown.");
+                Debug.log("Graceful shutdown took more than 30 seconds, initiating forced gRPC shutdown.");
 
                 grpcServer.shutdownNow();
             }
         } catch (InterruptedException ex) {
-            Debug.log("Graceful shutdown was interrupted, initiating forced shutdown.");
+            Debug.log("Graceful shutdown was interrupted, initiating forced gRPC shutdown.");
 
             Thread.currentThread().interrupt();
             grpcServer.shutdownNow();
@@ -98,6 +98,8 @@ public class Main {
         }
 
         if (requiresSaving) {
+            Debug.log("Found issues with at least one KEK, attempting to save.");
+
             kekManager.saveAll();
             reportList = kekManager.getIntegrityReport();
         }
@@ -106,5 +108,7 @@ public class Main {
         for (KekIntegrityReport report : reportList) {
             Debug.log(report.toString());
         }
+
+        Debug.log("Shutting down.");
     }
 }

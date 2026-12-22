@@ -41,7 +41,7 @@ public class KekManager {
         return version == latestVersion;
     }
 
-    public Kek createNewKek() throws IOException {
+    public synchronized Kek createNewKek() throws IOException {
         Kek newKek = new Kek(latestVersion + 1);
 
         kekStorage.saveKey(newKek);

@@ -51,11 +51,24 @@ public class Main {
                 .addService(new KeyManagementServiceImpl(keyService, appConfig))
                 .build();
 
-        Debug.log("Starting the gRPC server.");
-        grpcServer.start();
+
 
         try {
-            grpcServer.awaitTermination();
+            //Would be nice making this limit a 3 per day or something like that.
+
+            Debug.log("Starting the gRPC server.");
+
+            for (int i = 0; i <= 3; i++) {
+                grpcServer.start();
+
+                grpcServer.awaitTermination();
+
+                if (shuttingDown) return;
+
+                Debug.log("gRPC server stopped.");
+            }
+
+            Debug.log("Server restarts cap of 3 was reached.");
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
         } finally {

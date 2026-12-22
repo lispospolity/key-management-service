@@ -23,6 +23,9 @@ public class Main {
     private static Server grpcServer;
 
     static void main(String[] args) {
+        Runtime.getRuntime().addShutdownHook(
+                new Thread(Main::onClose)
+        );
         try {
             build(args);
         } catch (IOException ex) {

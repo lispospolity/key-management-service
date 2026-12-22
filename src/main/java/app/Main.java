@@ -22,6 +22,8 @@ public class Main {
 
     private static Server grpcServer;
 
+    private static boolean shuttingDown = false;
+
     static void main(String[] args) {
         Runtime.getRuntime().addShutdownHook(
                 new Thread(Main::onClose)
@@ -62,6 +64,10 @@ public class Main {
     }
 
     synchronized static void onClose() {
+        if (shuttingDown) return;
+
+        shuttingDown = true;
+
         Debug.log("onClose called.");
 
         Debug.log("Initiating graceful shutdown.");

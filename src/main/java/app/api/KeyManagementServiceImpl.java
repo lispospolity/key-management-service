@@ -27,7 +27,12 @@ public class KeyManagementServiceImpl
 
         switch (result.error()) {
             case SUCCESS -> {
-                if (!(result.response() instanceof WrapKeyResponse serviceResponse)) return;
+                if (!(result.response() instanceof WrapKeyResponse serviceResponse)) {
+                    responseObserver.onError(
+                            Status.INTERNAL.asRuntimeException()
+                    ); //this should never be reached, but there will be a failsafe either way in case I mess up
+                    return;
+                }
 
                 responseObserver.onNext(WrapResponse.newBuilder()
                         .setEncryptedKey(serviceResponse.wrappedKeyBase64())

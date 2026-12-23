@@ -115,7 +115,6 @@ public class Envelope {
             default -> { return null; }
         }
         return Base64.getEncoder()
-                .withoutPadding()
                 .encodeToString(bytes);
     }
 

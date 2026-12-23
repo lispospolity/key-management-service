@@ -13,7 +13,6 @@ public class Dek implements Key {
 
     public String toBase64() {
         return Base64.getEncoder()
-                .withoutPadding()
                 .encodeToString(key);
     }
 

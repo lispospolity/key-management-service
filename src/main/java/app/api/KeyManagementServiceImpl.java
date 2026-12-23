@@ -2,6 +2,7 @@ package app.api;
 import app.config.AppConfig;
 import app.grpc.*;
 import app.key.KeyService;
+import app.key.dto.UnwrapKeyResponse;
 import app.key.dto.WrapKeyResponse;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
@@ -58,6 +59,9 @@ public class KeyManagementServiceImpl
                         Status.INTERNAL
                                 .withDescription(result.response().getMessage())
                                 .asRuntimeException()
+            );
+            case null, default -> responseObserver.onError(
+                    Status.UNIMPLEMENTED.asRuntimeException()
             );
         }
     }

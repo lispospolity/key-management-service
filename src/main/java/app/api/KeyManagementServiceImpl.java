@@ -71,9 +71,46 @@ public class KeyManagementServiceImpl
             UnwrapRequest request,
             StreamObserver<UnwrapResponse> responseObserver
     ) {
-        responseObserver.onError(
-                Status.UNIMPLEMENTED.asRuntimeException()
-        );
+        Result result = keyService.unwrap(request.getEncryptedKey(), request.getKeyId());
+
+        switch (result.error()) {
+            case SUCCESS -> {
+                if (!(result.response() instanceof UnwrapKeyResponse serviceResponse)) {
+                    responseObserver.onError(
+                            Status.INTERNAL.asRuntimeException()
+                    );
+                    return;
+                }
+
+                responseObserver.onNext(UnwrapResponse.newBuilder()
+                                .setKeyId(serviceResponse.keyId())
+                                .setKey(serviceResponse.unwrappedKeyBase64())
+                                .build()
+                );
+                responseObserver.onCompleted();
+            }
+            case INVALID_KEY, INVALID_ENVELOPE ->
+                    responseObserver.onError(
+                            Status.INVALID_ARGUMENT
+                                    .withDescription(result.response().getMessage())
+                                    .asRuntimeException()
+                    );
+            case KEY_NOT_FOUND ->
+                    responseObserver.onError(
+                            Status.NOT_FOUND
+                                    .withDescription(result.response().getMessage())
+                                    .asRuntimeException()
+                    );
+            case STORAGE_ERROR, INTERNAL, CRYPTOGRAPHIC_ERROR ->
+                    responseObserver.onError(
+                            Status.INTERNAL
+                                    .withDescription(result.response().getMessage())
+                                    .asRuntimeException()
+                    );
+            case null, default -> responseObserver.onError(
+                    Status.UNIMPLEMENTED.asRuntimeException()
+                    );
+        }
     }
 
     @Override

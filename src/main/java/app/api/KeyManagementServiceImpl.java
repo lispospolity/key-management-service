@@ -1,8 +1,6 @@
 package app.api;
 import app.config.AppConfig;
-import app.grpc.KeyManagementServiceGrpc;
-import app.grpc.WrapRequest;
-import app.grpc.WrapResponse;
+import app.grpc.*;
 import app.key.KeyService;
 import app.key.dto.WrapKeyResponse;
 import io.grpc.Status;
@@ -57,5 +55,25 @@ public class KeyManagementServiceImpl
                                 .asRuntimeException()
             );
         }
+    }
+
+    @Override
+    public void unwrap(
+            UnwrapRequest request,
+            StreamObserver<UnwrapResponse> responseObserver
+    ) {
+        responseObserver.onError(
+                Status.UNIMPLEMENTED.asRuntimeException()
+        );
+    }
+
+    @Override
+    public void rewrap(
+            RewrapRequest request,
+            StreamObserver<RewrapResponse> responseObserver
+    ) {
+        responseObserver.onError(
+                Status.UNIMPLEMENTED.asRuntimeException()
+        );
     }
 }

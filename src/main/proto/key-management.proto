@@ -6,14 +6,36 @@ option java_outer_classname = "KeyManagementProto";
 
 service KeyManagementService {
     rpc Wrap(WrapRequest) returns (WrapResponse);
+    rpc Unwrap(UnwrapRequest) returns (UnwrapResponse);
+    rpc Rewrap(RewrapRequest) returns (RewrapResponse);
 }
 
 message WrapRequest {
-    string key = 1;
-    string key_id = 2;
+    string key_id = 1;
+    string key = 2;
 }
 
 message WrapResponse {
+    string key_id = 1;
+    string encrypted_key = 2;
+}
+
+message UnwrapRequest {
+    string key_id = 1;
+    string encrypted_key = 2;
+}
+
+message UnwrapResponse {
+    string key_id = 1;
+    string key = 2;
+}
+
+message RewrapRequest {
+    string key_id = 1;
+    string encrypted_key = 2;
+}
+
+message RewrapResponse {
     string key_id = 1;
     string encrypted_key = 2;
 }

@@ -2,8 +2,9 @@ package app.api;
 import app.config.AppConfig;
 import app.grpc.*;
 import app.key.KeyService;
-import app.key.dto.UnwrapKeyResponse;
-import app.key.dto.WrapKeyResponse;
+import app.key.dto.RewrapServiceResponse;
+import app.key.dto.UnwrapServiceResponse;
+import app.key.dto.WrapServiceResponse;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import app.dto.Result;
@@ -118,8 +119,45 @@ public class KeyManagementServiceImpl
             RewrapRequest request,
             StreamObserver<RewrapResponse> responseObserver
     ) {
-        responseObserver.onError(
-                Status.UNIMPLEMENTED.asRuntimeException()
-        );
+        Result result = keyService.rewrap(request.getEncryptedKey(), request.getKeyId());
+
+        switch (result.error()) {
+            case SUCCESS -> {
+                if (!(result.response() instanceof RewrapServiceResponse serviceResponse)) {
+                    responseObserver.onError(
+                            Status.INTERNAL.asRuntimeException()
+                    );
+                    return;
+                }
+
+                responseObserver.onNext(RewrapResponse.newBuilder()
+                        .setKeyId(serviceResponse.keyId())
+                        .setEncryptedKey(serviceResponse.wrappedKeyBase64())
+                        .build()
+                );
+                responseObserver.onCompleted();
+            }
+            case INVALID_KEY, INVALID_ENVELOPE ->
+                    responseObserver.onError(
+                            Status.INVALID_ARGUMENT
+                                    .withDescription(result.response().getMessage())
+                                    .asRuntimeException()
+                    );
+            case KEY_NOT_FOUND ->
+                    responseObserver.onError(
+                            Status.NOT_FOUND
+                                    .withDescription(result.response().getMessage())
+                                    .asRuntimeException()
+                    );
+            case STORAGE_ERROR, INTERNAL, CRYPTOGRAPHIC_ERROR ->
+                    responseObserver.onError(
+                            Status.INTERNAL
+                                    .withDescription(result.response().getMessage())
+                                    .asRuntimeException()
+                    );
+            case null, default -> responseObserver.onError(
+                    Status.UNIMPLEMENTED.asRuntimeException()
+            );
+        }
     }
 }

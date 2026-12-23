@@ -205,7 +205,7 @@ public class KeyService {
 
             Envelope envelope = new Envelope(Envelope.AES_ALGORITHM, kek.getVersion(), wrapped);
 
-            Response response = new WrapServiceResponse(
+            Response response = new RewrapServiceResponse(
                     true,
                     keyId,
                     envelope.toBase64(),

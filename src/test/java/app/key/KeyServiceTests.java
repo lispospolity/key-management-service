@@ -4,6 +4,7 @@ import app.config.AppConfig;
 import app.config.Env;
 import app.dto.Result;
 import app.dto.response.ErrorResponse;
+import app.key.dto.RewrapServiceResponse;
 import app.key.dto.UnwrapServiceResponse;
 import app.key.dto.WrapServiceResponse;
 import app.keystore.FileKekStorage;
@@ -114,7 +115,7 @@ public class KeyServiceTests {
 
         Assertions.assertEquals(KeyService.KeyServiceError.SUCCESS, result.error());
 
-        WrapServiceResponse response = Assertions.assertInstanceOf(WrapServiceResponse.class, result.response());
+        RewrapServiceResponse response = Assertions.assertInstanceOf(RewrapServiceResponse.class, result.response());
 
         Assertions.assertNotEquals(wrapped0.toBase64(), response.wrappedKeyBase64());
         Envelope respEnvelope = new Envelope(response.wrappedKeyBase64());

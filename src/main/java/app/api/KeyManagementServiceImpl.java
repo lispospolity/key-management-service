@@ -75,7 +75,7 @@ public class KeyManagementServiceImpl
 
         switch (result.error()) {
             case SUCCESS -> {
-                if (!(result.response() instanceof UnwrapKeyResponse serviceResponse)) {
+                if (!(result.response() instanceof UnwrapServiceResponse serviceResponse)) {
                     responseObserver.onError(
                             Status.INTERNAL.asRuntimeException()
                     );

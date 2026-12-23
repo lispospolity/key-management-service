@@ -4,7 +4,7 @@ import app.config.AppConfig;
 import app.config.Env;
 import app.dto.Result;
 import app.dto.response.ErrorResponse;
-import app.key.dto.UnwrapKeyResponse;
+import app.key.dto.UnwrapServiceResponse;
 import app.key.dto.WrapKeyResponse;
 import app.keystore.FileKekStorage;
 import app.keystore.KekManager;
@@ -91,7 +91,7 @@ public class KeyServiceTests {
 
         Assertions.assertEquals(KeyService.KeyServiceError.SUCCESS, result.error());
 
-        UnwrapKeyResponse response = Assertions.assertInstanceOf(UnwrapKeyResponse.class, result.response());
+        UnwrapServiceResponse response = Assertions.assertInstanceOf(UnwrapServiceResponse.class, result.response());
 
         Dek unwrappedKey = new Dek(response.unwrappedKeyBase64());
         Assertions.assertArrayEquals(unwrapped.getEncoded(), unwrappedKey.getEncoded());

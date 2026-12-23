@@ -3,7 +3,8 @@ package app.key;
 import app.dto.Result;
 import app.dto.response.ErrorResponse;
 import app.dto.response.Response;
-import app.key.dto.UnwrapKeyResponse;
+import app.key.dto.RewrapServiceResponse;
+import app.key.dto.UnwrapServiceResponse;
 import app.key.dto.WrapKeyResponse;
 import app.keystore.KekManager;
 import app.logging.Debug;
@@ -135,7 +136,7 @@ public class KeyService {
             );
             Dek unwrappedKey = new Dek(key.getEncoded());
 
-            Response response = new UnwrapKeyResponse(
+            Response response = new UnwrapServiceResponse(
                     true,
                     keyId,
                     unwrappedKey.toBase64(),
@@ -154,7 +155,7 @@ public class KeyService {
 
     public Result rewrap(String base64Envelope, String keyId) {
         Result unwrapResult = unwrap(base64Envelope, keyId);
-        if (!(unwrapResult.response() instanceof UnwrapKeyResponse unwrapResponse)) return unwrapResult;
+        if (!(unwrapResult.response() instanceof UnwrapServiceResponse unwrapResponse)) return unwrapResult;
 
         Envelope inputEnvelope;
         try {

@@ -2,7 +2,7 @@ package app.key.dto;
 
 import app.dto.response.Response;
 
-public record UnwrapKeyResponse(
+public record UnwrapServiceResponse(
         boolean success,
         String keyId,
         String unwrappedKeyBase64,

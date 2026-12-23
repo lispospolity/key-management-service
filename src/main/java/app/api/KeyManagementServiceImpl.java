@@ -28,7 +28,7 @@ public class KeyManagementServiceImpl
 
         switch (result.error()) {
             case SUCCESS -> {
-                if (!(result.response() instanceof WrapKeyResponse serviceResponse)) {
+                if (!(result.response() instanceof WrapServiceResponse serviceResponse)) {
                     responseObserver.onError(
                             Status.INTERNAL.asRuntimeException()
                     ); //this should never be reached, but there will be a failsafe either way in case I mess up

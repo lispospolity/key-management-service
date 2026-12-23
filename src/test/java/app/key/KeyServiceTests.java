@@ -5,7 +5,7 @@ import app.config.Env;
 import app.dto.Result;
 import app.dto.response.ErrorResponse;
 import app.key.dto.UnwrapServiceResponse;
-import app.key.dto.WrapKeyResponse;
+import app.key.dto.WrapServiceResponse;
 import app.keystore.FileKekStorage;
 import app.keystore.KekManager;
 import org.junit.jupiter.api.*;
@@ -66,7 +66,7 @@ public class KeyServiceTests {
 
         Assertions.assertEquals(KeyService.KeyServiceError.SUCCESS, result.error());
 
-        WrapKeyResponse response = Assertions.assertInstanceOf(WrapKeyResponse.class, result.response());
+        WrapServiceResponse response = Assertions.assertInstanceOf(WrapServiceResponse.class, result.response());
 
         Envelope envelope = new Envelope(response.wrappedKeyBase64());
 
@@ -114,7 +114,7 @@ public class KeyServiceTests {
 
         Assertions.assertEquals(KeyService.KeyServiceError.SUCCESS, result.error());
 
-        WrapKeyResponse response = Assertions.assertInstanceOf(WrapKeyResponse.class, result.response());
+        WrapServiceResponse response = Assertions.assertInstanceOf(WrapServiceResponse.class, result.response());
 
         Assertions.assertNotEquals(wrapped0.toBase64(), response.wrappedKeyBase64());
         Envelope respEnvelope = new Envelope(response.wrappedKeyBase64());

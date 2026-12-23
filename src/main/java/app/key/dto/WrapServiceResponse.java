@@ -2,7 +2,7 @@ package app.key.dto;
 
 import app.dto.response.Response;
 
-public record WrapKeyResponse(
+public record WrapServiceResponse(
         boolean success,
         String keyId,
         String wrappedKeyBase64,

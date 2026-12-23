@@ -5,7 +5,7 @@ import app.dto.response.ErrorResponse;
 import app.dto.response.Response;
 import app.key.dto.RewrapServiceResponse;
 import app.key.dto.UnwrapServiceResponse;
-import app.key.dto.WrapKeyResponse;
+import app.key.dto.WrapServiceResponse;
 import app.keystore.KekManager;
 import app.logging.Debug;
 
@@ -68,7 +68,7 @@ public class KeyService {
 
             Envelope envelope = new Envelope(Envelope.AES_ALGORITHM, kek.getVersion(), wrapped);
 
-            Response response = new WrapKeyResponse(
+            Response response = new WrapServiceResponse(
                     true,
                     keyId,
                     envelope.toBase64(),
@@ -205,7 +205,7 @@ public class KeyService {
 
             Envelope envelope = new Envelope(Envelope.AES_ALGORITHM, kek.getVersion(), wrapped);
 
-            Response response = new WrapKeyResponse(
+            Response response = new WrapServiceResponse(
                     true,
                     keyId,
                     envelope.toBase64(),

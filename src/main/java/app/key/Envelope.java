@@ -45,7 +45,7 @@ public class Envelope {
     /**
      * @param base64Encoded takes in the wrapped envelope and parses it into the envelope object
      * @throws IllegalArgumentException when:<br>
-     * a) the envelope length is 0<br>
+     * a) the envelope length is 0, or bigger than current max supported length (currently 64)<br>
      * b) the envelope length is not the same as version specified<br>
      * c) the algorithm is not supported<br>
      * d) the version is not supported

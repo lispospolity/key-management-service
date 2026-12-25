@@ -106,4 +106,14 @@ public class EnvelopeTests {
         Assertions.assertEquals(kekVersion, envelope.getKekVersion());
         Assertions.assertArrayEquals(byte40, envelope.getWrapped());
     }
+
+    @Test
+    void envelope_maxLengthOverflow() {
+        String input = "A".repeat(512);
+
+        Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new Envelope(input)
+        );
+    }
 }

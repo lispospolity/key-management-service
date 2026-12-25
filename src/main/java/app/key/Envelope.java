@@ -19,6 +19,9 @@ public class Envelope {
     public static final int AES_ALGORITHM = 0;
     private static final List<Integer> ALGORITHMS = List.of(AES_ALGORITHM);
 
+    //this value comes from the current biggest (and only) formatVersion bytes being 46
+    private static final int maxEnvelopeLength = 64;
+
     private int formatVersion;
 
     private int algorithm;
@@ -48,6 +51,8 @@ public class Envelope {
      * d) the version is not supported
      */
     public Envelope(String base64Encoded) throws IllegalArgumentException {
+        if (base64Encoded.length() > maxEnvelopeLength) throw new IllegalArgumentException("Max supported envelope length is: " + maxEnvelopeLength);
+
         byte[] bytes = Base64.getDecoder()
                 .decode(base64Encoded);
 

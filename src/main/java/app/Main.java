@@ -8,7 +8,8 @@ import app.keystore.FileKekStorage;
 import app.keystore.KekManager;
 import app.keystore.dto.KekIntegrityReport;
 import app.logging.Debug;
-import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;
+import app.server.GrpcServerConfig;
+import app.server.GrpcServerFactory;
 import io.grpc.Server;
 
 import java.io.IOException;
@@ -46,12 +47,15 @@ public class Main {
 
         KeyService keyService = new KeyService(kekManager);
 
-        grpcServer = NettyServerBuilder
-                .forPort(appConfig.grpcPort)
-                .addService(new KeyManagementServiceImpl(keyService, appConfig))
-                .build();
+        GrpcServerConfig serverConfig = new GrpcServerConfig()
+                .setGrpcPort(appConfig.grpcPort)
+                .setTlsEnabled(appConfig.tlsEnabled)
+                .setTlsClientAuthRequired(appConfig.tlsClientAuthRequired)
+                .setTlsCertificatePath(appConfig.tlsCertificatePath)
+                .setTlsPrivateKeyPath(appConfig.tlsPrivateKeyPath)
+                .setTlsTrustCertificatePath(appConfig.tlsTrustCertificatePath);
 
-
+        grpcServer = GrpcServerFactory.create(serverConfig, keyService, appConfig);
 
         try {
             //Would be nice making this limit a 3 per day or something like that.

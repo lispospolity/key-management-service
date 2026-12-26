@@ -1,5 +1,6 @@
 package app.server;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class GrpcServerConfig {
@@ -81,7 +82,6 @@ public class GrpcServerConfig {
     }
 
 
-
     public void validate() {
         if (grpcPort < 1 || grpcPort > 65535) {
             throw new IllegalStateException("Provided port is invalid");
@@ -92,17 +92,31 @@ public class GrpcServerConfig {
         }
 
         if (tlsEnabled) {
-            if (tlsCertificatePath == null) {
-                throw new IllegalStateException("TLS certificate path is required.");
-            }
+            validatePath(tlsCertificatePath, "Certificate");
 
-            if (tlsPrivateKeyPath == null) {
-                throw new IllegalStateException("TLS private key path is required.");
-            }
+            validatePath(tlsPrivateKeyPath, "Private key");
         }
 
-        if (tlsClientAuthRequired && tlsTrustCertificatePath == null) {
-            throw new IllegalStateException("Trusted CA certificate path is required.");
+        if (tlsClientAuthRequired) {
+            validatePath(tlsTrustCertificatePath, "Trust certificate");
+        }
+    }
+
+    private void validatePath(Path path, String description) {
+        if (path == null) {
+            throw new IllegalStateException(description + " path is required.");
+        }
+
+        if (!Files.exists(path)) {
+            throw new IllegalStateException(description + " file does not exist: " + path);
+        }
+
+        if (!Files.isRegularFile(path)) {
+            throw new IllegalStateException(description + " path is not a regular file: " + path);
+        }
+
+        if (!Files.isReadable(path)) {
+            throw new IllegalStateException(description + "file is not readable: " + path);
         }
     }
 }

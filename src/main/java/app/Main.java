@@ -55,7 +55,7 @@ public class Main {
                 .setTlsPrivateKeyPath(appConfig.tlsPrivateKeyPath)
                 .setTlsTrustCertificatePath(appConfig.tlsTrustCertificatePath);
 
-        grpcServer = GrpcServerFactory.create(serverConfig, keyService, appConfig);
+        grpcServer = GrpcServerFactory.create(serverConfig, keyService);
 
         try {
             //Would be nice making this limit a 3 per day or something like that.

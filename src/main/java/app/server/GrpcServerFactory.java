@@ -13,28 +13,28 @@ import java.io.File;
 
 public class GrpcServerFactory {
 
-    public static Server create(GrpcServerConfig serverConfig, KeyService keyService, AppConfig appConfig) throws SSLException {
+    public static Server create(GrpcServerConfig serverConfig, KeyService keyService) throws SSLException {
         serverConfig.validate();
 
         if (!serverConfig.isTlsEnabled()) {
-            return noTLS(serverConfig, keyService, appConfig);
+            return noTLS(serverConfig, keyService);
         }
 
         if (!serverConfig.isTlsClientAuthRequired()) {
-            return pureTLS(serverConfig, keyService, appConfig);
+            return pureTLS(serverConfig, keyService);
         }
 
-        return mTLS(serverConfig, keyService, appConfig);
+        return mTLS(serverConfig, keyService);
     }
 
-    private static Server noTLS(GrpcServerConfig serverConfig, KeyService keyService, AppConfig appConfig) {
+    private static Server noTLS(GrpcServerConfig serverConfig, KeyService keyService) {
         return NettyServerBuilder
                 .forPort(serverConfig.getGrpcPort())
-                .addService(new KeyManagementServiceImpl(keyService, appConfig))
+                .addService(new KeyManagementServiceImpl(keyService))
                 .build();
     }
 
-    private static Server pureTLS(GrpcServerConfig serverConfig, KeyService keyService, AppConfig appConfig) throws SSLException {
+    private static Server pureTLS(GrpcServerConfig serverConfig, KeyService keyService) throws SSLException {
         File certificate = serverConfig.getTlsCertificatePath().toFile();
         File privateKey = serverConfig.getTlsPrivateKeyPath().toFile();
 
@@ -46,11 +46,11 @@ public class GrpcServerFactory {
         return NettyServerBuilder
                 .forPort(serverConfig.getGrpcPort())
                 .sslContext(sslContext)
-                .addService(new KeyManagementServiceImpl(keyService, appConfig))
+                .addService(new KeyManagementServiceImpl(keyService))
                 .build();
     }
 
-    private static Server mTLS(GrpcServerConfig serverConfig, KeyService keyService, AppConfig appConfig) throws SSLException {
+    private static Server mTLS(GrpcServerConfig serverConfig, KeyService keyService) throws SSLException {
         File certificate = serverConfig.getTlsCertificatePath().toFile();
         File privateKey = serverConfig.getTlsPrivateKeyPath().toFile();
         File trustCert = serverConfig.getTlsTrustCertificatePath().toFile();
@@ -63,7 +63,7 @@ public class GrpcServerFactory {
         return NettyServerBuilder
                 .forPort(serverConfig.getGrpcPort())
                 .sslContext(sslContext)
-                .addService(new KeyManagementServiceImpl(keyService, appConfig))
+                .addService(new KeyManagementServiceImpl(keyService))
                 .build();
     }
 }

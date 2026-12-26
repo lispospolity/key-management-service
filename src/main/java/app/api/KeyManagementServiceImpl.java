@@ -14,10 +14,8 @@ public class KeyManagementServiceImpl
 
     private final KeyService keyService;
 
-    public KeyManagementServiceImpl(KeyService keyService, AppConfig appConfig) {
+    public KeyManagementServiceImpl(KeyService keyService) {
         this.keyService = keyService;
-
-
     }
 
     @Override

@@ -1,7 +1,6 @@
 package app.server;
 
 import app.api.KeyManagementServiceImpl;
-import app.config.AppConfig;
 import app.key.KeyService;
 import io.grpc.Server;
 import io.grpc.netty.shaded.io.grpc.netty.GrpcSslContexts;

@@ -1,5 +1,4 @@
 package app.api;
-import app.config.AppConfig;
 import app.grpc.*;
 import app.key.KeyService;
 import app.key.dto.RewrapServiceResponse;

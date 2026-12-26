@@ -87,16 +87,18 @@ public class FileKekStorage {
         Files.createDirectories(keysDirectory);
 
         Path path = keysDirectory.resolve("kek-v"+ kek.getVersion()+".bin");
+
+        byte[] kekBytes = kek.getEncoded();
         Files.write(
                 path,
-                kek.getEncoded(),
+                kekBytes,
                 StandardOpenOption.CREATE_NEW,
                 StandardOpenOption.WRITE
                 );
 
         byte[] fileResult = Files.readAllBytes(path);
 
-        if (Arrays.equals(kek.getEncoded(), fileResult)) return;
+        if (Arrays.equals(kekBytes, fileResult)) return;
 
         Files.deleteIfExists(path);
         throw new IOException("Output file bytes aren't equal to the requested kek bytes.");

@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class Main {
-    private static AppConfig appConfig;
 
     private static KekManager kekManager;
 
@@ -38,7 +37,7 @@ public class Main {
     static void build(String[] args) throws IOException {
         Env env = new Env();
 
-        appConfig = new AppConfig(env);
+        AppConfig appConfig = new AppConfig(env);
 
         FileKekStorage kekStorage = new FileKekStorage(appConfig);
 

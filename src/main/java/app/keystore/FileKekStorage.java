@@ -76,16 +76,30 @@ public class FileKekStorage {
         return new Kek(keyBytes, kekVersion);
     }
 
-    public void saveKey(Kek key) throws IOException {
+    /**
+     *
+     * @param kek
+     * @throws IOException when: <br>
+     * a. something goes wrong while saving the kek, or <br>
+     * b. saving goes "well" but the resulting file bytes are not equal to the requested kek bytes
+     */
+    public void saveKey(Kek kek) throws IOException {
         Files.createDirectories(keysDirectory);
 
-        Path path = keysDirectory.resolve("kek-v"+key.getVersion()+".bin");
+        Path path = keysDirectory.resolve("kek-v"+ kek.getVersion()+".bin");
         Files.write(
                 path,
-                key.getEncoded(),
+                kek.getEncoded(),
                 StandardOpenOption.CREATE_NEW,
                 StandardOpenOption.WRITE
                 );
+
+        byte[] fileResult = Files.readAllBytes(path);
+
+        if (Arrays.equals(kek.getEncoded(), fileResult)) return;
+
+        Files.deleteIfExists(path);
+        throw new IOException("Output file bytes aren't equal to the requested kek bytes.");
     }
 
     public KekIntegrityReport checkKeyIntegrity(Kek kek) {

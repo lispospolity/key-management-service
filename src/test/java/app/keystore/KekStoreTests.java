@@ -122,7 +122,7 @@ public class KekStoreTests {
         clearKeys2();
     }
     void deleteKeys1() throws IOException {
-        Path keys1 = Path.of("src/test/resources/keystore/keystorage/keys1");
+        Path keys1 = Path.of("src/test/resources/keystore/keystorage/kms-data1/keys");
 
         if (!Files.isDirectory(keys1)) return;
         Path key0 = keys1.resolve("kek-v0.bin");
@@ -134,6 +134,6 @@ public class KekStoreTests {
         Files.delete(keys1);
     }
     void clearKeys2() throws IOException {
-        Files.deleteIfExists(Path.of("src/test/resources/keystore/keystorage/keys2/kek-v1.bin"));
+        Files.deleteIfExists(Path.of("src/test/resources/keystore/keystorage/kms-data2/keys/kek-v1.bin"));
     }
 }

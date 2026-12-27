@@ -22,7 +22,7 @@ public class FileKekStorage {
     private final Pattern kekFilePattern;
 
     public FileKekStorage(AppConfig appConfig) {
-        keysDirectory = appConfig.kekStoreDir;
+        keysDirectory = appConfig.keysDirectory;
         kekFilePattern = Pattern.compile("kek-v(\\d+)\\.bin");
     }
 

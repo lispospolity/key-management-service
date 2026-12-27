@@ -3,7 +3,8 @@ package app.config;
 import java.nio.file.Path;
 
 public class AppConfig {
-    public Path kekStoreDir;
+    public Path kmsDataDir;
+    public Path keysDirectory;
 
     public int grpcPort = 9090;
     public boolean tlsEnabled = false;
@@ -13,7 +14,8 @@ public class AppConfig {
     public Path tlsTrustCertificatePath;
 
     public AppConfig(Env env) {
-        kekStoreDir = Path.of(env.getRequired("KEK_STORE_DIR"));
+        kmsDataDir = Path.of(env.getRequired("KMS_DATA_DIRECTORY"));
+        keysDirectory = kmsDataDir.resolve("keys");
 
         grpcPort = Integer.parseInt(
                 env.getOrDefault("GRPC_SERVER_PORT", String.valueOf(grpcPort))

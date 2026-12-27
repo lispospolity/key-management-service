@@ -1,1 +1,1 @@
-KEK_STORE_DIR=src/test/resources/keystore/keystorage/keys2
+KMS_DATA_DIRECTORY=src/test/resources/keystore/keystorage/kms-data2

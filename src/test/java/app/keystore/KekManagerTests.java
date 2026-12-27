@@ -95,8 +95,8 @@ public class KekManagerTests {
 
     @AfterEach
     void cleanup_newKeys() throws IOException {
-        Path newKeys_dir = noFolderConfig.kekStoreDir;
-        Path keys_dir = existingKeysConfig.kekStoreDir;
+        Path newKeys_dir = noFolderConfig.keysDirectory;
+        Path keys_dir = existingKeysConfig.keysDirectory;
 
         if (Files.isDirectory(newKeys_dir)) {
             Path kekv0_path = newKeys_dir.resolve("kek-v0.bin");

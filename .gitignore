@@ -40,3 +40,4 @@ build/
 
 ### environment ###
 .env
+pki

@@ -46,12 +46,12 @@ public class Main {
         KeyService keyService = new KeyService(kekManager);
 
         GrpcServerConfig serverConfig = new GrpcServerConfig()
-                .setGrpcPort(appConfig.grpcPort)
-                .setTlsEnabled(appConfig.tlsEnabled)
-                .setTlsClientAuthRequired(appConfig.tlsClientAuthRequired)
-                .setTlsCertificatePath(appConfig.tlsCertificatePath)
-                .setTlsPrivateKeyPath(appConfig.tlsPrivateKeyPath)
-                .setTlsTrustCertificatePath(appConfig.tlsTrustCertificatePath);
+                .setGrpcPort(appConfig.getGrpcPort())
+                .setTlsEnabled(appConfig.isTlsEnabled())
+                .setTlsClientAuthRequired(appConfig.isTlsClientAuthRequired())
+                .setTlsCertificatePath(appConfig.getTlsCertificatePath())
+                .setTlsPrivateKeyPath(appConfig.getTlsPrivateKeyPath())
+                .setTlsTrustCertificatePath(appConfig.getTlsTrustCertificatePath());
 
         grpcServer = GrpcServerFactory.create(serverConfig, keyService);
 

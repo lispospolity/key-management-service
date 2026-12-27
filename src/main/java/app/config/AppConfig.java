@@ -15,6 +15,12 @@ public class AppConfig {
         return keysDirectory;
     }
 
+    private final Path manifestPath;
+
+    public Path getManifestPath() {
+        return manifestPath;
+    }
+
     private final int grpcPort;
 
     public int getGrpcPort() {
@@ -54,6 +60,7 @@ public class AppConfig {
     public AppConfig(Env env) {
         kmsDataDir = Path.of(env.getRequired("KMS_DATA_DIRECTORY"));
         keysDirectory = kmsDataDir.resolve("keys");
+        manifestPath = kmsDataDir.resolve("manifest");
 
         int defaultGrpcPort = 9090;
         grpcPort = Integer.parseInt(

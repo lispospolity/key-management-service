@@ -9,11 +9,6 @@
         - [ ] KekManagerTests
         - [ ] KeyServiceTests
 
-- [ ] KekStorage improvements:
-    - [x] make kekStorage.saveKey() atomic
-    - [ ] make kekStorage validate the directory before getAll in the constructor
-    - [x] rename KekFileStorage to KekStorage
-
 ## Planned
 - [ ] manifest format versions for backwards compatibility
 - [ ] add a configurable choice to use atomic or not due to some file systems not supporting it
@@ -34,3 +29,7 @@
 - [x] add KEK manifest to detect missing KEKs
 - [x] integrate manifest with the rest of the system
 - [x] perform e2e tests on it
+- [x] KekStorage improvements:
+    - [x] make kekStorage.saveKey() atomic
+    - [x] make kekStorage validate the directory before getAll in the constructor
+    - [x] rename KekFileStorage to KekStorage

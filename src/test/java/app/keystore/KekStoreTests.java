@@ -82,10 +82,9 @@ public class KekStoreTests {
         Path tempFile = tempDir.resolve("file.tmp");
         Files.createFile(tempFile);
 
-        KekStorage kekStorage = new KekStorage(tempFile);
         Assertions.assertThrows(
                 IOException.class,
-                kekStorage::getAll);
+                () -> new KekStorage(tempFile));
     }
 
     @Test

@@ -2,7 +2,6 @@ package app.keystore;
 
 import app.key.Kek;
 import app.keystore.dto.KekIntegrityReport;
-import jdk.jfr.Experimental;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -13,6 +12,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -20,11 +20,16 @@ import java.util.stream.Stream;
 public class KekStorage {
     private final Path keysDirectory;
 
-    private final Pattern kekFilePattern;
+    private static final Pattern kekFilePattern = Pattern.compile("kek-v(\\d+)\\.bin");
 
-    public KekStorage(Path keysDirectory) {
+    public KekStorage(Path keysDirectory) throws IOException {
+        Objects.requireNonNull(keysDirectory);
+
+        Files.createDirectories(keysDirectory);
+
+        if (!Files.isDirectory(keysDirectory)) throw new IOException("Provided path is not a directory.");
+
         this.keysDirectory = keysDirectory;
-        kekFilePattern = Pattern.compile("kek-v(\\d+)\\.bin");
     }
 
     /**
@@ -37,10 +42,6 @@ public class KekStorage {
      */
     public Map<Integer, Kek> getAll() throws IOException, IllegalArgumentException {
         HashMap<Integer, Kek> keys = new HashMap<>();
-
-        if (Files.notExists(keysDirectory)) return Map.of();
-
-        if (!Files.isDirectory(keysDirectory)) throw new IOException("Provided path is not a directory.");
 
         try (Stream<Path> files = Files.list(keysDirectory)) {
             for (Path path : files.toList()) {
@@ -88,8 +89,6 @@ public class KekStorage {
     }
 
     private void saveKeyNormal(Kek kek) throws IOException {
-        Files.createDirectories(keysDirectory);
-
         Path path = keysDirectory.resolve("kek-v"+ kek.getVersion()+".bin");
 
         byte[] kekBytes = kek.getEncoded();
@@ -110,8 +109,6 @@ public class KekStorage {
     }
 
     private void saveKeyAtomic(Kek kek) throws IOException {
-        Files.createDirectories(keysDirectory);
-
         byte[] kekBytes = kek.getEncoded();
 
         Path tempPath = keysDirectory.resolve("kek-v" + kek.getVersion() + ".bin.tmp");
@@ -145,8 +142,6 @@ public class KekStorage {
 
     public KekIntegrityReport checkKeyIntegrity(Kek kek) {
         try {
-            Files.createDirectories(keysDirectory);
-
             Path path = keysDirectory.resolve("kek-v"+kek.getVersion()+".bin");
             if (!Files.exists(path)) {
                 return new KekIntegrityReport(

@@ -6,10 +6,11 @@
     - [x] make KekFileStore independent of AppConfig
     - [ ] make all tests independent of the current directory state, make temporary directories and fill them with data
         - [x] KekStorageTests
-        - [ ] KekManagerTests
+        - [x] KekManagerTests
         - [ ] KeyServiceTests
 
 ## Planned
+- [ ] improve Debug class
 - [ ] manifest format versions for backwards compatibility
 - [ ] add a configurable choice to use atomic or not due to some file systems not supporting it
     - [ ] Manifest

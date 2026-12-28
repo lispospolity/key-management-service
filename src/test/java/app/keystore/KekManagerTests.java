@@ -1,139 +1,104 @@
 package app.keystore;
 
-import app.config.AppConfig;
-import app.config.Env;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import javax.crypto.KeyGenerator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+
+import java.security.Key;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 public class KekManagerTests {
-    private final Path noFolder_path = Paths.get("src/test/resources/keystore/keymanager/.env1");
-    private AppConfig noFolderConfig;
-    private KekManager kekManager_noFolder;
+    KekManager buildKekManager(Path mainDir) throws IOException {
+        Path keysDirectoryPath = mainDir.resolve("keys");
+        Path manifestPath = mainDir.resolve("manifest");
 
-    private final Path existingKeys_path = Paths.get("src/test/resources/keystore/keymanager/.env2");
-    private AppConfig existingKeysConfig;
-    private KekManager kekManager_existingKeys;
+        KekStorage storage = new KekStorage(keysDirectoryPath);
+        Manifest manifest = new Manifest(manifestPath);
 
-    @BeforeEach
-    void setupConfigs() throws IOException {
-        noFolderConfig = AppConfig.fromEnv(new Env(noFolder_path, null));
+        return new KekManager(storage, manifest);
+    }
 
-        existingKeysConfig = AppConfig.fromEnv(new Env(existingKeys_path, null));
+    void fillDirectory(Path mainDir) throws IOException, NoSuchAlgorithmException {
+        Path keysDirectory = mainDir.resolve("keys");
+        Files.createDirectories(keysDirectory);
+
+        Key key0 = KeyGenerator.getInstance("AES").generateKey();
+        Key key2 = KeyGenerator.getInstance("AES").generateKey();
+        Key key10 = KeyGenerator.getInstance("AES").generateKey();
+
+        Path key0Path = keysDirectory.resolve("kek-v0.bin");
+        Path key2Path = keysDirectory.resolve("kek-v2.bin");
+        Path key10Path = keysDirectory.resolve("kek-v10.bin");
+
+        Files.write(key0Path, key0.getEncoded());
+        Files.write(key2Path, key2.getEncoded());
+        Files.write(key10Path, key10.getEncoded());
+
+        Path manifestPath = mainDir.resolve("manifest");
+        Files.write(manifestPath, List.of("0", "2", "10"));
+    }
+
+
+
+    @Test
+    void stateCheck_noFolder(@TempDir Path tempDir) throws IOException {
+        KekManager kekManager = buildKekManager(tempDir.resolve("kms-data"));
+
+        Assertions.assertNotNull(kekManager.get(0));
+        Assertions.assertNull(kekManager.get(1));
     }
 
     @Test
-    void stateCheck_noFolder() {
-        Assertions.assertDoesNotThrow(
-                () -> kekManager_noFolder = new KekManager(
-                        new KekStorage(noFolderConfig.getKeysDirectory()),
-                        new Manifest(noFolderConfig.getManifestPath())
-                        )
-        );
+    void kekCreation_noFolder(@TempDir Path tempDir) throws IOException {
+        KekManager kekManager = buildKekManager(tempDir.resolve("kms-data"));
 
-        Assertions.assertNotNull(kekManager_noFolder.get(0));
-        Assertions.assertNull(kekManager_noFolder.get(1));
+        Assertions.assertNotNull(kekManager.get(0));
+        Assertions.assertNull(kekManager.get(1));
+
+        Assertions.assertDoesNotThrow(kekManager::createNewKek);
+
+        Assertions.assertNotNull(kekManager.get(1));
     }
 
     @Test
-    void kekCreation_noFolder() {
-        Assertions.assertDoesNotThrow(
-                () -> kekManager_noFolder = new KekManager(
-                        new KekStorage(noFolderConfig.getKeysDirectory()),
-                        new Manifest(noFolderConfig.getManifestPath())
-                )
-        );
+    void stateCheck_existingKeys(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+        fillDirectory(tempDir);
+        KekManager kekManager = buildKekManager(tempDir);
 
-        Assertions.assertNotNull(kekManager_noFolder.get(0));
-        Assertions.assertNull(kekManager_noFolder.get(1));
-
-        Assertions.assertDoesNotThrow(() -> kekManager_noFolder.createNewKek());
-
-        Assertions.assertNotNull(kekManager_noFolder.get(1));
+        Assertions.assertNotNull(kekManager.get(0));
+        Assertions.assertNotNull(kekManager.get(2));
+        Assertions.assertNotNull(kekManager.get(10));
     }
 
     @Test
-    void stateCheck_existingKeys() {
-        Assertions.assertDoesNotThrow(
-                () -> kekManager_existingKeys = new KekManager(
-                        new KekStorage(existingKeysConfig.getKeysDirectory()),
-                        new Manifest(existingKeysConfig.getManifestPath())
-                )
-        );
-
-        Assertions.assertNotNull(kekManager_existingKeys.get(0));
-        Assertions.assertNotNull(kekManager_existingKeys.get(2));
-        Assertions.assertNotNull(kekManager_existingKeys.get(10));
-    }
-
-    @Test
-    void newestVersion_existingKeys() {
+    void newestVersion_existingKeys(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
         int existingKeys_initNewestVersion = 10;
-        Assertions.assertDoesNotThrow(
-                () -> kekManager_existingKeys = new KekManager(
-                        new KekStorage(existingKeysConfig.getKeysDirectory()),
-                        new Manifest(existingKeysConfig.getManifestPath())
-                )
-        );
+        fillDirectory(tempDir);
+        KekManager kekManager = buildKekManager(tempDir);
 
         Assertions.assertEquals(
                 existingKeys_initNewestVersion,
-                kekManager_existingKeys.getNewest().getVersion()
+                kekManager.getNewest().getVersion()
         );
     }
 
     @Test
-    void kekCreation_existingKeys() {
+    void kekCreation_existingKeys(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
         int existingKeys_initNewestVersion = 10;
-        Assertions.assertDoesNotThrow(
-                () -> kekManager_existingKeys = new KekManager(
-                        new KekStorage(existingKeysConfig.getKeysDirectory()),
-                        new Manifest(existingKeysConfig.getManifestPath())
-                )
-        );
+        fillDirectory(tempDir);
+        KekManager kekManager = buildKekManager(tempDir);
 
-        Assertions.assertDoesNotThrow(
-                () -> kekManager_existingKeys.createNewKek()
-        );
+        Assertions.assertDoesNotThrow(kekManager::createNewKek);
 
         Assertions.assertEquals(
-                existingKeys_initNewestVersion+1,
-                kekManager_existingKeys.getNewest().getVersion()
+                existingKeys_initNewestVersion + 1,
+                kekManager.getNewest().getVersion()
         );
-    }
-
-    @AfterEach
-    void cleanup_newKeys() throws IOException {
-        Path newKeys_dir = noFolderConfig.getKeysDirectory();
-        Path keys_dir = existingKeysConfig.getKeysDirectory();
-
-        if (Files.isDirectory(newKeys_dir)) {
-            Path kekv0_path = newKeys_dir.resolve("kek-v0.bin");
-            Path kekv1_path = newKeys_dir.resolve("kek-v1.bin");
-
-            Files.deleteIfExists(kekv0_path);
-            Files.deleteIfExists(kekv1_path);
-
-            Files.delete(newKeys_dir);
-        }
-
-        if (Files.isDirectory(keys_dir)) {
-            Path kekv1_path = keys_dir.resolve("kek-v1.bin");
-            Path kekv11_path = keys_dir.resolve("kek-v11.bin");
-
-            Files.deleteIfExists(kekv1_path);
-            Files.deleteIfExists(kekv11_path);
-        }
-
-        Files.deleteIfExists(noFolderConfig.getManifestPath());
-        Files.deleteIfExists(existingKeysConfig.getManifestPath());
-        Files.write(existingKeysConfig.getManifestPath(), List.of("0", "2", "10"));
     }
 }

@@ -14,6 +14,9 @@
 - [ ] better startup validation
 - [ ] error.lock
 - [ ] instance.lock
+- [ ] return Envelope objects from KeyService instead of Base64 strings
+    - [ ] move serialization responsibility to the transport layer
+    - [ ] update KeyServiceTests
 - [ ] incident diagnostics directory
 - [ ] gRPC authorization and stuff like that
 

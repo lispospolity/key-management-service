@@ -1,5 +1,7 @@
 package app.config;
 
+import app.backup.BackupType;
+
 import java.nio.file.Path;
 import java.util.Objects;
 
@@ -58,6 +60,18 @@ public class AppConfig {
         return tlsTrustCertificatePath;
     }
 
+    private final BackupType backupType;
+
+    public BackupType getBackupType() {
+        return backupType;
+    }
+
+    private final Path backupDirectoryPath;
+
+    public Path getBackupDirectoryPath() {
+        return backupDirectoryPath;
+    }
+
     private AppConfig(Builder builder) {
         kmsDataDir = builder.kmsDataDir;
         keysDirectory = kmsDataDir.resolve("keys");
@@ -70,6 +84,9 @@ public class AppConfig {
         tlsCertificatePath = builder.tlsCertificatePath;
         tlsPrivateKeyPath = builder.tlsPrivateKeyPath;
         tlsTrustCertificatePath = builder.tlsTrustCertificatePath;
+
+        backupType = builder.backupType;
+        backupDirectoryPath = builder.backupDirectoryPath;
     }
 
     public static AppConfig fromEnv(Env env) {
@@ -98,6 +115,20 @@ public class AppConfig {
 
         if (builder.tlsClientAuthRequired) {
             builder.tlsTrustCertificatePath(Path.of(env.getRequired("GRPC_TLS_TRUST_CERT_PATH")));
+        }
+
+        builder.backupType(env.getRequired("BACKUP_TYPE"));
+        switch (builder.backupType) {
+            case NONE -> {}
+            case LOCAL -> {
+                builder.backupDirectoryPath(Path.of(env.getRequired("BACKUP_DIRECTORY")));
+            }
+            case SMB -> {
+                throw new UnsupportedOperationException("SMB is not supported yet.");
+            }
+            case SFTP -> {
+                throw new UnsupportedOperationException("SFTP is not supported yet.");
+            }
         }
 
         return builder.build();
@@ -163,6 +194,22 @@ public class AppConfig {
             return this;
         }
 
+        private BackupType backupType = BackupType.NONE;
+
+        public Builder backupType(String type) {
+            this.backupType = BackupType.fromString(type);
+
+            return this;
+        }
+
+        private Path backupDirectoryPath;
+
+        public Builder backupDirectoryPath(Path backupDirectoryPath) {
+            this.backupDirectoryPath = backupDirectoryPath;
+
+            return this;
+        }
+
         public AppConfig build() {
             Objects.requireNonNull(kmsDataDir);
 
@@ -177,6 +224,19 @@ public class AppConfig {
                 if (!tlsEnabled) throw new IllegalArgumentException("ClientAuth cannot be required when TLS is disabled.");
 
                 Objects.requireNonNull(tlsTrustCertificatePath);
+            }
+
+            switch (backupType) {
+                case NONE -> {}
+                case LOCAL -> {
+                    Objects.requireNonNull(backupDirectoryPath);
+                }
+                case SMB -> {
+                    throw new UnsupportedOperationException("SMB is not supported yet.");
+                }
+                case SFTP -> {
+                    throw new UnsupportedOperationException("SFTP is not supported yet.");
+                }
             }
 
             return new AppConfig(this);

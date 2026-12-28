@@ -8,6 +8,7 @@
 
 ## Planned
 - [ ] improve Debug class
+- [ ] add explicit error messages in appConfig when performing Objects.requireNonNull()
 - [ ] manifest format versions for backwards compatibility
 - [ ] add a configurable choice to use atomic or not due to some file systems not supporting it
     - [ ] Manifest

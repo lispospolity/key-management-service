@@ -5,10 +5,14 @@
     - [x] make AppConfig independent of Env with an option of AppConfig.fromEnv(Env) but normally AppConfigBuilder
     - [x] make KekFileStore independent of AppConfig
     - [ ] make all tests independent of the current directory state, make temporary directories and fill them with data
+        - [x] KekStorageTests
+        - [ ] KekManagerTests
+        - [ ] KeyServiceTests
 
 ## Planned
 - [ ] manifest format versions for backwards compatibility
 - [ ] make kekStorage.saveKey() atomic
+- [ ] make kekStorage validate the directory before getAll in the constructor
 - [ ] backup support
 - [ ] restore from backup support
 - [ ] better startup validation

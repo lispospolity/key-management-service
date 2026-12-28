@@ -1,41 +1,30 @@
 package app.keystore;
 
-import app.config.AppConfig;
-import app.config.Env;
 import app.key.Kek;
 import app.keystore.dto.KekIntegrityReport;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import javax.crypto.KeyGenerator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.security.Key;
+import java.security.NoSuchAlgorithmException;
 import java.util.Map;
 
 public class KekStoreTests {
-    private final Path nonexistentPath = Paths.get("src/test/resources/keystore/keystorage/.env1");
-    private final Path existingPath = Paths.get("src/test/resources/keystore/keystorage/.env2");
-    private final Path occupiedPath = Paths.get("src/test/resources/keystore/keystorage/.env3");
-
-    FileKekStorage createStorage(Path path) throws IOException {
-        Env env = new Env(path, null);
-        AppConfig appConfig = AppConfig.fromEnv(env);
-
-        return new FileKekStorage(appConfig.getKeysDirectory());
-    }
-
     @Test
-    void nonexistentPath() throws IOException {
-        FileKekStorage kekStorage = createStorage(nonexistentPath);
+    void nonexistentPath(@TempDir Path tempDir) throws IOException {
+        FileKekStorage kekStorage = new FileKekStorage(tempDir.resolve("empty"));
 
         Assertions.assertTrue(kekStorage.getAll().isEmpty());
     }
 
     @Test
-    void nonexistentPath_save() throws IOException {
-        FileKekStorage kekStorage = createStorage(nonexistentPath);
+    void nonexistentPath_save(@TempDir Path tempDir) throws IOException {
+        FileKekStorage kekStorage = new FileKekStorage(tempDir.resolve("empty"));
 
         kekStorage.saveKey(new Kek(0));
 
@@ -49,9 +38,22 @@ public class KekStoreTests {
         Assertions.assertNotNull(keys.get(1));
     }
 
+    void prepareExistingDir(Path dir) throws IOException, NoSuchAlgorithmException {
+        Files.createDirectories(dir);
+
+        Key key = KeyGenerator.getInstance("AES").generateKey();
+
+        Files.write(dir.resolve("kek-v.bin"), key.getEncoded());
+        Files.write(dir.resolve("kek-v0.bin"), key.getEncoded());
+        Files.write(dir.resolve("kekv0.bin"), key.getEncoded());
+        Files.write(dir.resolve("key-v0.bin"), key.getEncoded());
+    }
+
     @Test
-    void existingPath() throws IOException {
-        FileKekStorage kekStorage = createStorage(existingPath);
+    void existingPath(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+        prepareExistingDir(tempDir);
+
+        FileKekStorage kekStorage = new FileKekStorage(tempDir);
         Map<Integer, Kek> keys = kekStorage.getAll();
 
         Kek kek = keys.get(0);
@@ -61,8 +63,10 @@ public class KekStoreTests {
     }
 
     @Test
-    void existingPath_save() throws IOException {
-        FileKekStorage kekStorage = createStorage(existingPath);
+    void existingPath_save(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+        prepareExistingDir(tempDir);
+
+        FileKekStorage kekStorage = new FileKekStorage(tempDir);
 
         kekStorage.saveKey(new Kek(1));
 
@@ -74,66 +78,54 @@ public class KekStoreTests {
     }
 
     @Test
-    void occupiedPath() throws IOException {
-        FileKekStorage kekStorage = createStorage(occupiedPath);
+    void occupiedPath(@TempDir Path tempDir) throws IOException {
+        Path tempFile = tempDir.resolve("file.tmp");
+        Files.createFile(tempFile);
+
+        FileKekStorage kekStorage = new FileKekStorage(tempFile);
         Assertions.assertThrows(
                 IOException.class,
                 kekStorage::getAll);
     }
 
     @Test
-    void checkIntegrity_incorrectValue() throws IOException {
-        FileKekStorage storage = createStorage(existingPath);
+    void checkIntegrity_incorrectValue(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+        prepareExistingDir(tempDir);
+
+        FileKekStorage kekStorage = new FileKekStorage(tempDir);
 
         Kek kek = new Kek(0);
 
-        KekIntegrityReport report = storage.checkKeyIntegrity(kek);
+        KekIntegrityReport report = kekStorage.checkKeyIntegrity(kek);
 
         Assertions.assertFalse(report.isValid());
     }
 
     @Test
-    void checkIntegrity_nonexistentFile() throws IOException {
-        FileKekStorage storage = createStorage(existingPath);
+    void checkIntegrity_nonexistentFile(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+        prepareExistingDir(tempDir);
+
+        FileKekStorage kekStorage = new FileKekStorage(tempDir);
 
         Kek kek = new Kek(100);
 
-        KekIntegrityReport report = storage.checkKeyIntegrity(kek);
+        KekIntegrityReport report = kekStorage.checkKeyIntegrity(kek);
 
         Assertions.assertFalse(report.isValid());
     }
 
     @Test
-    void checkIntegrity_success() throws IOException {
-        FileKekStorage storage = createStorage(existingPath);
+    void checkIntegrity_success(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+        prepareExistingDir(tempDir);
+
+        FileKekStorage kekStorage = new FileKekStorage(tempDir);
 
         Kek kek = new Kek(1);
 
-        storage.saveKey(kek);
+        kekStorage.saveKey(kek);
 
-        KekIntegrityReport report = storage.checkKeyIntegrity(kek);
+        KekIntegrityReport report = kekStorage.checkKeyIntegrity(kek);
 
         Assertions.assertTrue(report.isValid());
-    }
-
-    @AfterEach
-    void deleteKeys() throws IOException {
-        deleteKeys1();
-        clearKeys2();
-    }
-    void deleteKeys1() throws IOException {
-        Path keys1 = Path.of("src/test/resources/keystore/keystorage/kms-data1/keys");
-
-        if (!Files.isDirectory(keys1)) return;
-        Path key0 = keys1.resolve("kek-v0.bin");
-        Path key1 = keys1.resolve("kek-v1.bin");
-
-        Files.deleteIfExists(key0);
-        Files.deleteIfExists(key1);
-
-        Files.delete(keys1);
-    }
-    void clearKeys2() throws IOException {
-        Files.deleteIfExists(Path.of("src/test/resources/keystore/keystorage/kms-data2/keys/kek-v1.bin"));
     }
 }

@@ -1,7 +1,9 @@
 # KMS Roadmap
 
 ## Current milestone
-- [ ] add KEK manifest to detect missing KEKs
+- [x] add KEK manifest to detect missing KEKs
+- [ ] integrate manifest with the rest of the system
+- [ ] perform e2e tests on it
 
 ## Planned
 - [ ] backup support

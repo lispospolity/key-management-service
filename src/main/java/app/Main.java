@@ -5,6 +5,7 @@ import app.config.Env;
 import app.key.KeyService;
 import app.keystore.FileKekStorage;
 import app.keystore.KekManager;
+import app.keystore.Manifest;
 import app.keystore.dto.KekIntegrityReport;
 import app.logging.Debug;
 import app.server.GrpcServerConfig;
@@ -41,7 +42,9 @@ public class Main {
 
         FileKekStorage kekStorage = new FileKekStorage(appConfig);
 
-        kekManager = new KekManager(kekStorage);
+        Manifest manifest = new Manifest(appConfig.getManifestPath());
+
+        kekManager = new KekManager(kekStorage, manifest);
 
         KeyService keyService = new KeyService(kekManager);
 

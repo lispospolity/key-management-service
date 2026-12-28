@@ -9,6 +9,7 @@ import app.key.dto.UnwrapServiceResponse;
 import app.key.dto.WrapServiceResponse;
 import app.keystore.FileKekStorage;
 import app.keystore.KekManager;
+import app.keystore.Manifest;
 import org.junit.jupiter.api.*;
 
 import javax.crypto.*;
@@ -20,9 +21,12 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.UUID;
+import java.util.List;
 
 public class KeyServiceTests {
     private final Path envPath = Paths.get("src/test/resources/key/keyservice/.env");
+
+    private static AppConfig appConfig;
 
     private Dek unwrapped;
     private Envelope wrapped0;
@@ -33,7 +37,11 @@ public class KeyServiceTests {
 
     @BeforeEach
     void setupKeys() throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IllegalBlockSizeException, IOException {
-        KekManager kekManager = new KekManager(new FileKekStorage(new AppConfig(new Env(envPath, null))));
+        appConfig = new AppConfig(new Env(envPath, null));
+        KekManager kekManager = new KekManager(
+                new FileKekStorage(appConfig),
+                new Manifest(appConfig.getManifestPath())
+        );
 
         keyService = new KeyService(kekManager);
 
@@ -130,6 +138,9 @@ public class KeyServiceTests {
 
     @AfterAll
     static void cleanupDebugLog() throws IOException {
+        Files.deleteIfExists(appConfig.getManifestPath());
+        Files.write(appConfig.getManifestPath(), List.of("0", "10"));
+
         Path path = Path.of("debug.log");
 
         Assertions.assertTrue(Files.exists(path));

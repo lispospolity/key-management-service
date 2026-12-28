@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 
 public class KekManagerTests {
     private final Path noFolder_path = Paths.get("src/test/resources/keystore/keymanager/.env1");
@@ -31,7 +32,10 @@ public class KekManagerTests {
     @Test
     void stateCheck_noFolder() {
         Assertions.assertDoesNotThrow(
-                () -> kekManager_noFolder = new KekManager(new FileKekStorage(noFolderConfig))
+                () -> kekManager_noFolder = new KekManager(
+                        new FileKekStorage(noFolderConfig),
+                        new Manifest(noFolderConfig.getManifestPath())
+                        )
         );
 
         Assertions.assertNotNull(kekManager_noFolder.get(0));
@@ -41,7 +45,10 @@ public class KekManagerTests {
     @Test
     void kekCreation_noFolder() {
         Assertions.assertDoesNotThrow(
-                () -> kekManager_noFolder = new KekManager(new FileKekStorage(noFolderConfig))
+                () -> kekManager_noFolder = new KekManager(
+                        new FileKekStorage(noFolderConfig),
+                        new Manifest(noFolderConfig.getManifestPath())
+                )
         );
 
         Assertions.assertNotNull(kekManager_noFolder.get(0));
@@ -55,7 +62,10 @@ public class KekManagerTests {
     @Test
     void stateCheck_existingKeys() {
         Assertions.assertDoesNotThrow(
-                () -> kekManager_existingKeys = new KekManager(new FileKekStorage(existingKeysConfig))
+                () -> kekManager_existingKeys = new KekManager(
+                        new FileKekStorage(existingKeysConfig),
+                        new Manifest(existingKeysConfig.getManifestPath())
+                )
         );
 
         Assertions.assertNotNull(kekManager_existingKeys.get(0));
@@ -67,7 +77,10 @@ public class KekManagerTests {
     void newestVersion_existingKeys() {
         int existingKeys_initNewestVersion = 10;
         Assertions.assertDoesNotThrow(
-                () -> kekManager_existingKeys = new KekManager(new FileKekStorage(existingKeysConfig))
+                () -> kekManager_existingKeys = new KekManager(
+                        new FileKekStorage(existingKeysConfig),
+                        new Manifest(existingKeysConfig.getManifestPath())
+                )
         );
 
         Assertions.assertEquals(
@@ -80,7 +93,10 @@ public class KekManagerTests {
     void kekCreation_existingKeys() {
         int existingKeys_initNewestVersion = 10;
         Assertions.assertDoesNotThrow(
-                () -> kekManager_existingKeys = new KekManager(new FileKekStorage(existingKeysConfig))
+                () -> kekManager_existingKeys = new KekManager(
+                        new FileKekStorage(existingKeysConfig),
+                        new Manifest(existingKeysConfig.getManifestPath())
+                )
         );
 
         Assertions.assertDoesNotThrow(
@@ -115,5 +131,9 @@ public class KekManagerTests {
             Files.deleteIfExists(kekv1_path);
             Files.deleteIfExists(kekv11_path);
         }
+
+        Files.deleteIfExists(noFolderConfig.getManifestPath());
+        Files.deleteIfExists(existingKeysConfig.getManifestPath());
+        Files.write(existingKeysConfig.getManifestPath(), List.of("0", "2", "10"));
     }
 }

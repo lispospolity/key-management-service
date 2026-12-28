@@ -5,20 +5,21 @@ import app.keystore.dto.KekIntegrityReport;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class KekManager {
     private final FileKekStorage kekStorage;
+    private final Manifest manifest;
 
     private final Map<Integer, Kek> kekMap;
 
     private Integer latestVersion = -1;
 
-    public KekManager(FileKekStorage kekStorage) throws IOException {
+    public KekManager(FileKekStorage kekStorage, Manifest manifest) throws IOException {
         this.kekStorage = kekStorage;
+        this.manifest = manifest;
+
+        compareManifestToStorage();
 
         this.kekMap = new HashMap<>(kekStorage.getAll());
 
@@ -26,6 +27,16 @@ public class KekManager {
 
         for (Integer ver : kekMap.keySet()) {
             if (ver>latestVersion) latestVersion = ver;
+        }
+    }
+
+    private void compareManifestToStorage() throws IOException {
+        List<Integer> manifestList = manifest.getRegisteredVersions();
+
+        Map<Integer, Kek> kekMap = kekStorage.getAll();
+
+        if (!manifestList.containsAll(kekMap.keySet()) || !kekMap.keySet().containsAll(manifestList)) {
+            throw new IllegalStateException("Manifest does not match the current KEK list.");
         }
     }
 
@@ -44,6 +55,7 @@ public class KekManager {
     public synchronized Kek createNewKek() throws IOException {
         Kek newKek = new Kek(latestVersion + 1);
 
+        manifest.addVersion(newKek.getVersion());
         kekStorage.saveKey(newKek);
 
         latestVersion++;

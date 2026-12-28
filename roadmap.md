@@ -1,11 +1,13 @@
 # KMS Roadmap
 
 ## Current milestone
-- [x] add KEK manifest to detect missing KEKs
-- [ ] integrate manifest with the rest of the system
-- [ ] perform e2e tests on it
+- [ ] better DI (make it so that I can perform tests on tempDirs):
+    - [ ] make AppConfig independent of Env with an option of AppConfig.fromEnv(Env) but normally AppConfigBuilder
+    - [ ] make KekFileStore independent of AppConfig
+    - [ ] make all tests independent of the current directory state, make temporary directories and fill them with data
 
 ## Planned
+- [ ] manifest format versions for backwards compatibility
 - [ ] backup support
 - [ ] restore from backup support
 - [ ] better startup validation
@@ -18,3 +20,6 @@
 - [x] gRPC API
 - [x] TLS
 - [x] mTLS
+- [x] add KEK manifest to detect missing KEKs
+- [x] integrate manifest with the rest of the system
+- [x] perform e2e tests on it

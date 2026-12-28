@@ -23,7 +23,7 @@ public class KekStoreTests {
         Env env = new Env(path, null);
         AppConfig appConfig = AppConfig.fromEnv(env);
 
-        return new FileKekStorage(appConfig);
+        return new FileKekStorage(appConfig.getKeysDirectory());
     }
 
     @Test

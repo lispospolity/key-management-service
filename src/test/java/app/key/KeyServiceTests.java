@@ -39,7 +39,7 @@ public class KeyServiceTests {
     void setupKeys() throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IllegalBlockSizeException, IOException {
         appConfig = AppConfig.fromEnv(new Env(envPath, null));
         KekManager kekManager = new KekManager(
-                new FileKekStorage(appConfig),
+                new FileKekStorage(appConfig.getKeysDirectory()),
                 new Manifest(appConfig.getManifestPath())
         );
 

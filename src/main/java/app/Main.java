@@ -40,7 +40,7 @@ public class Main {
 
         AppConfig appConfig = AppConfig.fromEnv(env);
 
-        FileKekStorage kekStorage = new FileKekStorage(appConfig);
+        FileKekStorage kekStorage = new FileKekStorage(appConfig.getKeysDirectory());
 
         Manifest manifest = new Manifest(appConfig.getManifestPath());
 

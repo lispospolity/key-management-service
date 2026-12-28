@@ -3,7 +3,7 @@
 ## Current milestone
 - [ ] better DI (make it so that I can perform tests on tempDirs):
     - [x] make AppConfig independent of Env with an option of AppConfig.fromEnv(Env) but normally AppConfigBuilder
-    - [ ] make KekFileStore independent of AppConfig
+    - [x] make KekFileStore independent of AppConfig
     - [ ] make all tests independent of the current directory state, make temporary directories and fill them with data
 
 ## Planned

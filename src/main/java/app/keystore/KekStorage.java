@@ -2,11 +2,13 @@ package app.keystore;
 
 import app.key.Kek;
 import app.keystore.dto.KekIntegrityReport;
+import jdk.jfr.Experimental;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -76,13 +78,16 @@ public class KekStorage {
     }
 
     /**
-     *
      * @param kek
      * @throws IOException when: <br>
      * a. something goes wrong while saving the kek, or <br>
      * b. saving goes "well" but the resulting file bytes are not equal to the requested kek bytes
      */
     public void saveKey(Kek kek) throws IOException {
+        saveKeyAtomic(kek);
+    }
+
+    private void saveKeyNormal(Kek kek) throws IOException {
         Files.createDirectories(keysDirectory);
 
         Path path = keysDirectory.resolve("kek-v"+ kek.getVersion()+".bin");
@@ -93,7 +98,7 @@ public class KekStorage {
                 kekBytes,
                 StandardOpenOption.CREATE_NEW,
                 StandardOpenOption.WRITE
-                );
+        );
 
         byte[] fileResult = Files.readAllBytes(path);
 
@@ -101,6 +106,41 @@ public class KekStorage {
 
         Files.deleteIfExists(path);
         throw new IOException("Output file bytes aren't equal to the requested kek bytes.");
+
+    }
+
+    private void saveKeyAtomic(Kek kek) throws IOException {
+        Files.createDirectories(keysDirectory);
+
+        byte[] kekBytes = kek.getEncoded();
+
+        Path tempPath = keysDirectory.resolve("kek-v" + kek.getVersion() + ".bin.tmp");
+        Path path = keysDirectory.resolve("kek-v"+ kek.getVersion()+".bin");
+        try {
+            Files.write(
+                    tempPath,
+                    kekBytes,
+                    StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.WRITE
+            );
+
+            if (Files.exists(path)) throw new IOException("Unexpected file encountered on " + path.toAbsolutePath() + ".");
+
+            Files.move(
+                    tempPath,
+                    path,
+                    StandardCopyOption.ATOMIC_MOVE
+            );
+
+            byte[] fileResult = Files.readAllBytes(path);
+
+            if (Arrays.equals(kekBytes, fileResult)) return;
+
+            Files.deleteIfExists(path);
+            throw new IOException("Output file bytes aren't equal to the requested kek bytes.");
+        } finally {
+            Files.deleteIfExists(tempPath);
+        }
     }
 
     public KekIntegrityReport checkKeyIntegrity(Kek kek) {

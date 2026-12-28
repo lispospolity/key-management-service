@@ -10,7 +10,7 @@
         - [ ] KeyServiceTests
 
 - [ ] KekStorage improvements:
-    - [ ] make kekStorage.saveKey() atomic
+    - [x] make kekStorage.saveKey() atomic
     - [ ] make kekStorage validate the directory before getAll in the constructor
     - [x] rename KekFileStorage to KekStorage
 

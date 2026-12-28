@@ -1,13 +1,7 @@
 # KMS Roadmap
 
 ## Current milestone
-- [ ] better DI (make it so that I can perform tests on tempDirs):
-    - [x] make AppConfig independent of Env with an option of AppConfig.fromEnv(Env) but normally AppConfigBuilder
-    - [x] make KekFileStore independent of AppConfig
-    - [ ] make all tests independent of the current directory state, make temporary directories and fill them with data
-        - [x] KekStorageTests
-        - [x] KekManagerTests
-        - [ ] KeyServiceTests
+
 
 ## Planned
 - [ ] improve Debug class
@@ -34,3 +28,10 @@
     - [x] make kekStorage.saveKey() atomic
     - [x] make kekStorage validate the directory before getAll in the constructor
     - [x] rename KekFileStorage to KekStorage
+- [x] better DI (make it so that I can perform tests on tempDirs):
+    - [x] make AppConfig independent of Env with an option of AppConfig.fromEnv(Env) but normally AppConfigBuilder
+    - [x] make KekFileStore independent of AppConfig
+    - [x] make all tests independent of the current directory state, make temporary directories and fill them with data
+        - [x] KekStorageTests
+        - [x] KekManagerTests
+        - [x] KeyServiceTests

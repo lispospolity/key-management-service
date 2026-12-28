@@ -24,6 +24,8 @@ public class Manifest {
 
     private void init() throws IOException {
         if (Files.notExists(manifestPath)) {
+            Files.createDirectories(manifestPath.getParent());
+
             Files.createFile(manifestPath);
             return;
         }

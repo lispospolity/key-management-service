@@ -7,7 +7,7 @@ import app.dto.response.ErrorResponse;
 import app.key.dto.RewrapServiceResponse;
 import app.key.dto.UnwrapServiceResponse;
 import app.key.dto.WrapServiceResponse;
-import app.keystore.FileKekStorage;
+import app.keystore.KekStorage;
 import app.keystore.KekManager;
 import app.keystore.Manifest;
 import org.junit.jupiter.api.*;
@@ -39,7 +39,7 @@ public class KeyServiceTests {
     void setupKeys() throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IllegalBlockSizeException, IOException {
         appConfig = AppConfig.fromEnv(new Env(envPath, null));
         KekManager kekManager = new KekManager(
-                new FileKekStorage(appConfig.getKeysDirectory()),
+                new KekStorage(appConfig.getKeysDirectory()),
                 new Manifest(appConfig.getManifestPath())
         );
 

@@ -8,14 +8,14 @@ import java.io.IOException;
 import java.util.*;
 
 public class KekManager {
-    private final FileKekStorage kekStorage;
+    private final KekStorage kekStorage;
     private final Manifest manifest;
 
     private final Map<Integer, Kek> kekMap;
 
     private Integer latestVersion = -1;
 
-    public KekManager(FileKekStorage kekStorage, Manifest manifest) throws IOException {
+    public KekManager(KekStorage kekStorage, Manifest manifest) throws IOException {
         this.kekStorage = kekStorage;
         this.manifest = manifest;
 

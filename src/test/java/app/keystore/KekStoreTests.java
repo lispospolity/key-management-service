@@ -17,14 +17,14 @@ import java.util.Map;
 public class KekStoreTests {
     @Test
     void nonexistentPath(@TempDir Path tempDir) throws IOException {
-        FileKekStorage kekStorage = new FileKekStorage(tempDir.resolve("empty"));
+        KekStorage kekStorage = new KekStorage(tempDir.resolve("empty"));
 
         Assertions.assertTrue(kekStorage.getAll().isEmpty());
     }
 
     @Test
     void nonexistentPath_save(@TempDir Path tempDir) throws IOException {
-        FileKekStorage kekStorage = new FileKekStorage(tempDir.resolve("empty"));
+        KekStorage kekStorage = new KekStorage(tempDir.resolve("empty"));
 
         kekStorage.saveKey(new Kek(0));
 
@@ -53,7 +53,7 @@ public class KekStoreTests {
     void existingPath(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
         prepareExistingDir(tempDir);
 
-        FileKekStorage kekStorage = new FileKekStorage(tempDir);
+        KekStorage kekStorage = new KekStorage(tempDir);
         Map<Integer, Kek> keys = kekStorage.getAll();
 
         Kek kek = keys.get(0);
@@ -66,7 +66,7 @@ public class KekStoreTests {
     void existingPath_save(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
         prepareExistingDir(tempDir);
 
-        FileKekStorage kekStorage = new FileKekStorage(tempDir);
+        KekStorage kekStorage = new KekStorage(tempDir);
 
         kekStorage.saveKey(new Kek(1));
 
@@ -82,7 +82,7 @@ public class KekStoreTests {
         Path tempFile = tempDir.resolve("file.tmp");
         Files.createFile(tempFile);
 
-        FileKekStorage kekStorage = new FileKekStorage(tempFile);
+        KekStorage kekStorage = new KekStorage(tempFile);
         Assertions.assertThrows(
                 IOException.class,
                 kekStorage::getAll);
@@ -92,7 +92,7 @@ public class KekStoreTests {
     void checkIntegrity_incorrectValue(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
         prepareExistingDir(tempDir);
 
-        FileKekStorage kekStorage = new FileKekStorage(tempDir);
+        KekStorage kekStorage = new KekStorage(tempDir);
 
         Kek kek = new Kek(0);
 
@@ -105,7 +105,7 @@ public class KekStoreTests {
     void checkIntegrity_nonexistentFile(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
         prepareExistingDir(tempDir);
 
-        FileKekStorage kekStorage = new FileKekStorage(tempDir);
+        KekStorage kekStorage = new KekStorage(tempDir);
 
         Kek kek = new Kek(100);
 
@@ -118,7 +118,7 @@ public class KekStoreTests {
     void checkIntegrity_success(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
         prepareExistingDir(tempDir);
 
-        FileKekStorage kekStorage = new FileKekStorage(tempDir);
+        KekStorage kekStorage = new KekStorage(tempDir);
 
         Kek kek = new Kek(1);
 

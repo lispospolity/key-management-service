@@ -33,7 +33,7 @@ public class KekManagerTests {
     void stateCheck_noFolder() {
         Assertions.assertDoesNotThrow(
                 () -> kekManager_noFolder = new KekManager(
-                        new FileKekStorage(noFolderConfig.getKeysDirectory()),
+                        new KekStorage(noFolderConfig.getKeysDirectory()),
                         new Manifest(noFolderConfig.getManifestPath())
                         )
         );
@@ -46,7 +46,7 @@ public class KekManagerTests {
     void kekCreation_noFolder() {
         Assertions.assertDoesNotThrow(
                 () -> kekManager_noFolder = new KekManager(
-                        new FileKekStorage(noFolderConfig.getKeysDirectory()),
+                        new KekStorage(noFolderConfig.getKeysDirectory()),
                         new Manifest(noFolderConfig.getManifestPath())
                 )
         );
@@ -63,7 +63,7 @@ public class KekManagerTests {
     void stateCheck_existingKeys() {
         Assertions.assertDoesNotThrow(
                 () -> kekManager_existingKeys = new KekManager(
-                        new FileKekStorage(existingKeysConfig.getKeysDirectory()),
+                        new KekStorage(existingKeysConfig.getKeysDirectory()),
                         new Manifest(existingKeysConfig.getManifestPath())
                 )
         );
@@ -78,7 +78,7 @@ public class KekManagerTests {
         int existingKeys_initNewestVersion = 10;
         Assertions.assertDoesNotThrow(
                 () -> kekManager_existingKeys = new KekManager(
-                        new FileKekStorage(existingKeysConfig.getKeysDirectory()),
+                        new KekStorage(existingKeysConfig.getKeysDirectory()),
                         new Manifest(existingKeysConfig.getManifestPath())
                 )
         );
@@ -94,7 +94,7 @@ public class KekManagerTests {
         int existingKeys_initNewestVersion = 10;
         Assertions.assertDoesNotThrow(
                 () -> kekManager_existingKeys = new KekManager(
-                        new FileKekStorage(existingKeysConfig.getKeysDirectory()),
+                        new KekStorage(existingKeysConfig.getKeysDirectory()),
                         new Manifest(existingKeysConfig.getManifestPath())
                 )
         );

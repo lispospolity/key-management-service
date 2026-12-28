@@ -3,7 +3,7 @@ package app;
 import app.config.AppConfig;
 import app.config.Env;
 import app.key.KeyService;
-import app.keystore.FileKekStorage;
+import app.keystore.KekStorage;
 import app.keystore.KekManager;
 import app.keystore.Manifest;
 import app.keystore.dto.KekIntegrityReport;
@@ -40,7 +40,7 @@ public class Main {
 
         AppConfig appConfig = AppConfig.fromEnv(env);
 
-        FileKekStorage kekStorage = new FileKekStorage(appConfig.getKeysDirectory());
+        KekStorage kekStorage = new KekStorage(appConfig.getKeysDirectory());
 
         Manifest manifest = new Manifest(appConfig.getManifestPath());
 

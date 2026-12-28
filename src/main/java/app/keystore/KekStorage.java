@@ -1,6 +1,5 @@
 package app.keystore;
 
-import app.config.AppConfig;
 import app.key.Kek;
 import app.keystore.dto.KekIntegrityReport;
 import org.jspecify.annotations.Nullable;
@@ -16,12 +15,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-public class FileKekStorage {
+public class KekStorage {
     private final Path keysDirectory;
 
     private final Pattern kekFilePattern;
 
-    public FileKekStorage(Path keysDirectory) {
+    public KekStorage(Path keysDirectory) {
         this.keysDirectory = keysDirectory;
         kekFilePattern = Pattern.compile("kek-v(\\d+)\\.bin");
     }

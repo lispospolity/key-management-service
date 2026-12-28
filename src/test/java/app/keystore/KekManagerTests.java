@@ -24,9 +24,9 @@ public class KekManagerTests {
 
     @BeforeEach
     void setupConfigs() throws IOException {
-        noFolderConfig = new AppConfig(new Env(noFolder_path, null));
+        noFolderConfig = AppConfig.fromEnv(new Env(noFolder_path, null));
 
-        existingKeysConfig = new AppConfig(new Env(existingKeys_path, null));
+        existingKeysConfig = AppConfig.fromEnv(new Env(existingKeys_path, null));
     }
 
     @Test

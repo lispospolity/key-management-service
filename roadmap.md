@@ -2,12 +2,13 @@
 
 ## Current milestone
 - [ ] better DI (make it so that I can perform tests on tempDirs):
-    - [ ] make AppConfig independent of Env with an option of AppConfig.fromEnv(Env) but normally AppConfigBuilder
+    - [x] make AppConfig independent of Env with an option of AppConfig.fromEnv(Env) but normally AppConfigBuilder
     - [ ] make KekFileStore independent of AppConfig
     - [ ] make all tests independent of the current directory state, make temporary directories and fill them with data
 
 ## Planned
 - [ ] manifest format versions for backwards compatibility
+- [ ] make kekStorage.saveKey() atomic
 - [ ] backup support
 - [ ] restore from backup support
 - [ ] better startup validation

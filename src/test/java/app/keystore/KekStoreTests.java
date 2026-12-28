@@ -21,7 +21,7 @@ public class KekStoreTests {
 
     FileKekStorage createStorage(Path path) throws IOException {
         Env env = new Env(path, null);
-        AppConfig appConfig = new AppConfig(env);
+        AppConfig appConfig = AppConfig.fromEnv(env);
 
         return new FileKekStorage(appConfig);
     }

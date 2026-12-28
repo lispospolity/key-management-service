@@ -38,7 +38,7 @@ public class Main {
     static void build(String[] args) throws IOException {
         Env env = new Env();
 
-        AppConfig appConfig = new AppConfig(env);
+        AppConfig appConfig = AppConfig.fromEnv(env);
 
         FileKekStorage kekStorage = new FileKekStorage(appConfig);
 

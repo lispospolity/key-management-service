@@ -3,8 +3,14 @@
 ## Current milestone
 - [ ] backup and restore support
     - [ ] from local
+        - [x] save
+        - [ ] pull
     - [ ] from smb
+        - [ ] save
+        - [ ] pull
     - [ ] from SFTP
+        - [ ] save
+        - [ ] pull
 
 ## Planned
 - [ ] improve Debug class

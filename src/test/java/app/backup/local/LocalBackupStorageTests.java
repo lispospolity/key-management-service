@@ -58,4 +58,31 @@ public class LocalBackupStorageTests {
                 LocalDirectoryHelper.directoriesMatch(source, backupPath)
         );
     }
+
+    @Test
+    void pull_success(@TempDir Path mainScope) throws IOException, NoSuchAlgorithmException {
+        Path source = mainScope.resolve("kms-data");
+        Path target = mainScope.resolve("backups");
+
+        fillDirectory(source);
+        fillDirectory(target.resolve("kms-backup-1111"));
+        BackupStorage backupStorage = new LocalBackupStorage(source, target);
+
+        backupStorage.pull();
+        Path backupPath = getFirstDirectory(target);
+
+        Assertions.assertTrue(
+                LocalDirectoryHelper.directoriesMatch(backupPath, source)
+        );
+
+        Path newKmsDir = mainScope.resolve("kms-data-faulty");
+
+        Assertions.assertTrue(
+                Files.isDirectory(newKmsDir)
+        );
+
+        Assertions.assertFalse(
+                LocalDirectoryHelper.directoriesMatch(source, newKmsDir)
+        );
+    }
 }

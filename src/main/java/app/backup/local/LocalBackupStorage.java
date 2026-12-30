@@ -1,20 +1,63 @@
 package app.backup.local;
 
 import app.backup.BackupStorage;
+import app.logging.Debug;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public class LocalBackupStorage implements BackupStorage {
     private final Path kmsDataDirectory;
     private final Path backupDirectoryPath;
 
-    public LocalBackupStorage(Path kmsDataDirectory, Path backupDirectoryPath) {
-        this.kmsDataDirectory = kmsDataDirectory;
+    private long newestTimestamp = 0;
+    private static final Pattern backupName = Pattern.compile("kms-backup-(\\d+)");
 
-        this.backupDirectoryPath = backupDirectoryPath;
+    public LocalBackupStorage(Path kmsDataDirectory, Path backupDirectoryPath) {
+        this.kmsDataDirectory = kmsDataDirectory.toAbsolutePath();
+
+        this.backupDirectoryPath = backupDirectoryPath.toAbsolutePath();
+    }
+
+    private Map<Long, Path> getBackupMap(Path backupDirectory) throws IOException {
+        Map<Long, Path> backupMap = new HashMap<>();
+
+        try (Stream<Path> paths = Files.list(backupDirectory)) {
+            for (Path path : paths.toList()) {
+                Matcher matcher = backupName.matcher(path.getFileName().toString());
+
+                if (!matcher.matches()) {
+                    Debug.log("Backups folder contains unexpected paths: " + path);
+                    continue;
+                }
+
+                long timestamp;
+                try {
+                    timestamp = Long.parseLong(matcher.group(1));
+                } catch (NumberFormatException ex) {
+                    Debug.log("Invalid backup timestamp: " + path);
+                    continue;
+                }
+
+                if (backupMap.containsKey(timestamp)) {
+                    throw new IOException("Backups folder contains a duplicate of backup: " + path);
+                }
+
+                backupMap.put(timestamp, path);
+
+                if (timestamp > newestTimestamp) newestTimestamp = timestamp;
+            }
+        }
+        if (backupMap.isEmpty()) throw new IOException("Found no legitimate backups.");
+
+        return backupMap;
     }
 
     @Override
@@ -50,11 +93,41 @@ public class LocalBackupStorage implements BackupStorage {
 
     @Override
     public void pull() throws IOException {
-        throw new UnsupportedOperationException("Pull is not implemented yet.");
+        Map<Long, Path> backupMap = getBackupMap(backupDirectoryPath);
+
+        atomicPull(backupMap);
     }
 
-    private void atomicPull() throws IOException {
+    private void atomicPull(Map<Long, Path> backupMap) throws IOException {
+        Path mainScope = kmsDataDirectory.getParent();
 
+        Path newestBackup = backupMap.get(newestTimestamp);
+        Path temporaryPath = mainScope.resolve("kms-data-tmp");
+
+        copyToTemporary(newestBackup, temporaryPath);
+
+        Path newKmsDataDir = mainScope.resolve("kms-data-faulty");
+
+        Files.move(
+                kmsDataDirectory,
+                newKmsDataDir,
+                StandardCopyOption.ATOMIC_MOVE
+        );
+
+        try {
+            Files.move(
+                    temporaryPath,
+                    kmsDataDirectory,
+                    StandardCopyOption.ATOMIC_MOVE
+            );
+        } catch (IOException ex) {
+            Files.move(
+                    newKmsDataDir,
+                    kmsDataDirectory,
+                    StandardCopyOption.ATOMIC_MOVE
+            );
+            throw ex;
+        }
     }
 
     /**

@@ -2,9 +2,9 @@
 
 ## Current milestone
 - [ ] backup and restore support
-    - [ ] from local
+    - [x] from local
         - [x] save
-        - [ ] pull
+        - [x] pull
     - [ ] from smb
         - [ ] save
         - [ ] pull

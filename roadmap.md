@@ -1,6 +1,8 @@
 # KMS Roadmap
 
 ## Current milestone
+- [ ] KmsIntegrityValidator or sth like that
+
 - [ ] backup and restore support
     - [x] from local
         - [x] save
@@ -15,18 +17,19 @@
 ## Planned
 - [ ] improve Debug class
 - [ ] add explicit error messages in appConfig when performing Objects.requireNonNull()
-- [ ] manifest format versions for backwards compatibility
+- [ ] incident diagnostics directory 
 - [ ] add a configurable choice to use atomic or not due to some file systems not supporting it
     - [ ] Manifest
     - [ ] KekStorage
-- [ ] better startup validation
-- [ ] error.lock
-- [ ] instance.lock
+- [ ] add more tests to backups storages to also check for failures
 - [ ] return Envelope objects from KeyService instead of Base64 strings
     - [ ] move serialization responsibility to the transport layer
     - [ ] update KeyServiceTests
-- [ ] incident diagnostics directory
+- [ ] manifest format versions for backwards compatibility
+- [ ] manifest DEK for every KEK version to check if the KEK was not tampered with
 - [ ] gRPC authorization and stuff like that
+- [ ] error.lock
+- [ ] instance.lock
 
 ## Latest Completed
 - [x] gRPC API

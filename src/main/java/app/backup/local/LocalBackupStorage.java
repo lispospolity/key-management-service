@@ -1,6 +1,7 @@
 package app.backup.local;
 
 import app.backup.BackupStorage;
+import app.backup.StorageRollbackFailedException;
 import app.logging.Debug;
 
 import java.io.IOException;
@@ -121,11 +122,16 @@ public class LocalBackupStorage implements BackupStorage {
                     StandardCopyOption.ATOMIC_MOVE
             );
         } catch (IOException ex) {
-            Files.move(
-                    newKmsDataDir,
-                    kmsDataDirectory,
-                    StandardCopyOption.ATOMIC_MOVE
-            );
+            try {
+                Files.move(
+                        newKmsDataDir,
+                        kmsDataDirectory,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+            } catch (IOException e) {
+                ex.addSuppressed(e);
+                throw new StorageRollbackFailedException(ex);
+            }
             throw ex;
         }
     }
@@ -145,6 +151,7 @@ public class LocalBackupStorage implements BackupStorage {
                 LocalDirectoryHelper.deleteDirectory(temporary);
             } catch (IOException e) {
                 ex.addSuppressed(e);
+                throw new StorageRollbackFailedException(ex);
             }
             throw ex;
         }

@@ -57,6 +57,12 @@ public class KekStorage {
         return Map.copyOf(keys);
     }
 
+    public byte[] getBytesByVersion(Integer version) throws IOException {
+        Path keyPath = keysDirectory.resolve("kek-v" + version + ".bin");
+
+        return Files.readAllBytes(keyPath);
+    }
+
     /**
      * @return version of the KEK by looking at the pattern in the path, or null when the pattern does not match
      */

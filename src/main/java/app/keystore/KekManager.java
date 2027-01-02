@@ -1,10 +1,14 @@
 package app.keystore;
 
+import app.config.Env;
+import app.key.Envelope;
+import app.key.EnvelopeGenerator;
 import app.key.Kek;
 import app.keystore.dto.KekIntegrityReport;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.util.*;
 
 public class KekManager {
@@ -15,7 +19,7 @@ public class KekManager {
 
     private Integer latestVersion = -1;
 
-    public KekManager(KekStorage kekStorage, Manifest manifest) throws IOException {
+    public KekManager(KekStorage kekStorage, Manifest manifest) throws IOException, GeneralSecurityException {
         this.kekStorage = kekStorage;
         this.manifest = manifest;
 
@@ -52,10 +56,10 @@ public class KekManager {
         return version == latestVersion;
     }
 
-    public synchronized Kek createNewKek() throws IOException {
+    public synchronized Kek createNewKek() throws IOException, GeneralSecurityException {
         Kek newKek = new Kek(latestVersion + 1);
 
-        manifest.addVersion(newKek.getVersion());
+        manifest.addVersion(newKek.getVersion(), EnvelopeGenerator.generate(newKek));
         kekStorage.saveKey(newKek);
 
         latestVersion++;

@@ -13,6 +13,7 @@ import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.NoSuchAlgorithmException;
@@ -180,7 +181,7 @@ public class KeyService {
 
                 if (kek == null) kek = kekManager.getNewest();
             }
-        } catch (IOException ex) {
+        } catch (IOException | GeneralSecurityException ex) {
             Debug.log("KEK creation failed during rewrap: " + ex);
 
             Response response = new ErrorResponse(

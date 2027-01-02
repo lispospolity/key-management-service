@@ -13,6 +13,7 @@ import app.server.GrpcServerFactory;
 import io.grpc.Server;
 
 import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -30,12 +31,12 @@ public class Main {
         );
         try {
             build(args);
-        } catch (IOException ex) {
+        } catch (IOException | GeneralSecurityException ex) {
             throw new RuntimeException("Fatal exception on startup: " + ex);
         }
     }
 
-    static void build(String[] args) throws IOException {
+    static void build(String[] args) throws IOException, GeneralSecurityException {
         Env env = new Env();
 
         AppConfig appConfig = AppConfig.fromEnv(env);

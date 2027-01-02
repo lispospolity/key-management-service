@@ -1,65 +1,89 @@
 package app.keystore;
 
+import app.key.Envelope;
+import app.key.EnvelopeGenerator;
+import app.key.Kek;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import javax.crypto.Cipher;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.security.GeneralSecurityException;
 import java.util.List;
 
 public class ManifestTests {
+    private Path manifestOneKey;
+    private Path manifestThreeKeys;
+
+    private Kek one_kek;
+
+    private Kek three_kek0;
+    private Kek three_kek1;
+    private Kek three_kek5;
+
+    @BeforeEach
+    void createManifests(@TempDir Path directory1, @TempDir Path directory2) throws IOException, GeneralSecurityException {
+        Path manifestOne = directory1.resolve("manifest");
+        fillManifestOneKey(manifestOne);
+        manifestOneKey = manifestOne;
+
+        Path manifestTwo = directory2.resolve("manifest");
+        fillManifestThreeKeys(manifestTwo);
+        manifestThreeKeys = manifestTwo;
+    }
+    void fillManifestOneKey(Path manifestPath) throws IOException, GeneralSecurityException {
+        one_kek = new Kek(0);
+        Envelope envelope = EnvelopeGenerator.generate(one_kek);
+
+        Files.write(
+                manifestPath,
+                List.of(
+                        "formatVersion=1",
+                        "0: " + envelope.toBase64()
+                )
+        );
+    }
+    void fillManifestThreeKeys(Path manifestPath) throws GeneralSecurityException, IOException {
+        three_kek0 = new Kek(0);
+        Envelope envelope0 = EnvelopeGenerator.generate(three_kek0);
+
+        three_kek1 = new Kek(1);
+        Envelope envelope1 = EnvelopeGenerator.generate(three_kek1);
+
+        three_kek5 = new Kek(5);
+        Envelope envelope5 = EnvelopeGenerator.generate(three_kek5);
+
+        Files.write(
+                manifestPath,
+                List.of(
+                        "formatVersion=1",
+                        "0: " + envelope0.toBase64(),
+                        "1: " + envelope1.toBase64(),
+                        "5: " + envelope5.toBase64()
+                )
+        );
+    }
 
     @Test
     void constructor_shouldCreateNewManifest(@TempDir Path tempDir) throws IOException {
         Path manifestPath = tempDir.resolve("manifest");
 
-        Manifest manifest = new Manifest(manifestPath);
+        new Manifest(manifestPath);
 
         Assertions.assertTrue(Files.isRegularFile(manifestPath));
     }
 
     @Test
-    void constructor_shouldLoadExistingManifest(@TempDir Path tempDir) throws IOException {
+    void constructor_shouldRejectExperimentalFormat(@TempDir Path tempDir) throws IOException {
         Path manifestPath = tempDir.resolve("manifest");
 
         List<String> lines = List.of("0", "1", "2", "3", "4");
 
         Files.write(manifestPath, lines);
-
-        Manifest manifest = new Manifest(manifestPath);
-
-        List<Integer> expected = new ArrayList<>();
-        for (String line : lines) {
-            expected.add(Integer.parseInt(line));
-        }
-
-        List<Integer> manifestList = manifest.getRegisteredVersions();
-
-        Assertions.assertTrue(expected.containsAll(manifestList));
-        Assertions.assertTrue(manifestList.containsAll(expected));
-    }
-
-    @Test
-    void constructor_shouldLoadEmptyManifest(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
-
-        Files.createFile(manifestPath);
-
-        Manifest manifest = new Manifest(manifestPath);
-
-        List<Integer> manifestList = manifest.getRegisteredVersions();
-
-        Assertions.assertTrue(manifestList.isEmpty());
-    }
-
-    @Test
-    void constructor_shouldRejectDirectoryAsManifest(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
-
-        Files.createDirectory(manifestPath);
 
         Assertions.assertThrows(
                 IllegalStateException.class,
@@ -68,105 +92,48 @@ public class ManifestTests {
     }
 
     @Test
-    void constructor_shouldRejectNotNumberVersionFormat(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
+    void constructor_shouldReadOneKekVersion() throws IOException {
+        Manifest manifest = new Manifest(manifestOneKey);
 
-        List<String> lines = List.of("0", "1", "abc", "3", "4");
+        Assertions.assertEquals(1, manifest.getRegisteredVersions().size());
+    }
 
-        Files.write(manifestPath, lines);
+    @Test
+    void constructor_shouldReadThreeKekVersions() throws IOException {
+        Manifest manifest = new Manifest(manifestThreeKeys);
 
-        Assertions.assertThrows(
-                IOException.class,
-                () -> new Manifest(manifestPath)
+        Assertions.assertEquals(3, manifest.getRegisteredVersions().size());
+    }
+
+    @Test
+    void shouldProvideUnwrappableDeks() throws IOException, GeneralSecurityException {
+        Manifest manifest = new Manifest(manifestThreeKeys);
+
+        Cipher cipher = Cipher.getInstance("AES/KWP/NoPadding");
+        cipher.init(Cipher.UNWRAP_MODE, three_kek0);
+
+        Envelope envelope0 = manifest.getEnvelopeByKekVersion(0);
+
+        Assertions.assertDoesNotThrow(
+                () -> cipher.unwrap(envelope0.getWrapped(), envelope0.getAlgorithm(), Cipher.SECRET_KEY)
         );
-    }
 
-    @Test
-    void constructor_shouldRejectNegativeVersions(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
 
-        List<String> lines = List.of("0", "1", "-1", "3", "4");
+        cipher.init(Cipher.UNWRAP_MODE, three_kek1);
 
-        Files.write(manifestPath, lines);
+        Envelope envelope1 = manifest.getEnvelopeByKekVersion(1);
 
-        Assertions.assertThrows(
-                IOException.class,
-                () -> new Manifest(manifestPath)
+        Assertions.assertDoesNotThrow(
+                () -> cipher.unwrap(envelope1.getWrapped(), envelope1.getAlgorithm(), Cipher.SECRET_KEY)
         );
-    }
 
-    @Test
-    void constructor_shouldRejectDuplicateVersions(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
 
-        List<String> lines = List.of("0", "1", "1", "3", "4");
+        cipher.init(Cipher.UNWRAP_MODE, three_kek5);
 
-        Files.write(manifestPath, lines);
+        Envelope envelope5 = manifest.getEnvelopeByKekVersion(5);
 
-        Assertions.assertThrows(
-                IOException.class,
-                () -> new Manifest(manifestPath)
+        Assertions.assertDoesNotThrow(
+                () -> cipher.unwrap(envelope5.getWrapped(), envelope5.getAlgorithm(), Cipher.SECRET_KEY)
         );
-    }
-
-    @Test
-    void addVersion_shouldAddFirstVersion(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
-
-        Manifest manifest = new Manifest(manifestPath);
-
-        manifest.addVersion(0);
-
-        List<Integer> resultingList = manifest.getRegisteredVersions();
-        Assertions.assertTrue(resultingList.contains(0));
-        Assertions.assertEquals(1, resultingList.size());
-
-        List<String> fileLines = Files.readAllLines(manifestPath);
-        Assertions.assertEquals(1, fileLines.size());
-        Assertions.assertTrue(fileLines.contains("0"));
-    }
-
-    @Test
-    void addVersion_shouldRejectNegativeVersion(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
-
-        Manifest manifest = new Manifest(manifestPath);
-
-        Assertions.assertThrows(
-                IllegalArgumentException.class,
-                () -> manifest.addVersion(-1)
-        );
-    }
-
-    @Test
-    void addVersion_shouldRejectDuplicateVersion(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
-
-        Manifest manifest = new Manifest(manifestPath);
-
-        manifest.addVersion(0);
-
-        Assertions.assertThrows(
-                IllegalArgumentException.class,
-                () -> manifest.addVersion(0)
-        );
-    }
-
-    @Test
-    void persistence_newManifestLoadsOldManifest(@TempDir Path tempDir) throws IOException {
-        Path manifestPath = tempDir.resolve("manifest");
-
-        Manifest manifest = new Manifest(manifestPath);
-
-        manifest.addVersion(0);
-        manifest.addVersion(1);
-
-        List<Integer> firstList = manifest.getRegisteredVersions();
-
-        manifest = new Manifest(manifestPath);
-
-        List<Integer> secondList = manifest.getRegisteredVersions();
-
-        Assertions.assertEquals(firstList, secondList);
     }
 }

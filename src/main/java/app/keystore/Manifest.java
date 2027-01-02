@@ -1,19 +1,29 @@
 package app.keystore;
 
+import app.key.Envelope;
+import org.jspecify.annotations.Nullable;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Manifest {
     private final Path manifestPath;
 
-    private final List<Integer> registeredVersions = new ArrayList<>();
+    private final Map<Integer, Envelope> registeredVersions = new HashMap<>();
+
+    private int formatVersion = 1;
 
     public List<Integer> getRegisteredVersions() {
-        return List.copyOf(registeredVersions);
+        return List.copyOf(registeredVersions.keySet());
+    }
+
+    public @Nullable Envelope getEnvelopeByKekVersion(int version) {
+        return registeredVersions.get(version);
     }
 
     public Manifest(Path manifestPath) throws IOException {
@@ -27,6 +37,7 @@ public class Manifest {
             Files.createDirectories(manifestPath.getParent());
 
             Files.createFile(manifestPath);
+            Files.write(manifestPath, List.of("formatVersion=" + formatVersion));
             return;
         }
 
@@ -36,20 +47,33 @@ public class Manifest {
 
         List<String> versionsStr = Files.readAllLines(manifestPath);
 
-        for (String versionStr : versionsStr) {
-            int version;
+        Pattern firstLinePattern = Pattern.compile("formatVersion=(\\d+)");
+        Matcher firstLineMatcher = firstLinePattern.matcher(versionsStr.getFirst());
+        if (!firstLineMatcher.matches()) throw new IllegalStateException("Could not find a proper formatVersion.");
 
-            try {
-                version = Integer.parseInt(versionStr);
-            } catch (NumberFormatException ex) {
-                throw new IOException("Invalid version in manifest.", ex);
+        formatVersion = Integer.parseInt(firstLineMatcher.group(1));
+
+        switch (formatVersion) {
+            case 1 -> {
+                Pattern kekPattern = Pattern.compile("(\\d+): (.+)");
+
+                for (int i = 1; i < versionsStr.size(); i++) {
+                    String line = versionsStr.get(i);
+                    Matcher kekMatcher = kekPattern.matcher(line);
+
+                    if (!kekMatcher.matches()) {
+                        throw new IllegalStateException("Kek line " + i + " does not match pattern " + kekPattern);
+                    }
+
+                    int kekVersion = Integer.parseInt(kekMatcher.group(1));
+                    String base64 = kekMatcher.group(2);
+
+                    Envelope envelope = new Envelope(base64);
+
+                    registeredVersions.put(kekVersion, envelope);
+                }
             }
-
-            if (version < 0 || registeredVersions.contains(version)) {
-                throw new IOException("Invalid manifest contents: " + versionStr);
-            }
-
-            registeredVersions.add(version);
+            default -> throw new IllegalStateException("Format version " + formatVersion + " is not supported.");
         }
     }
 
@@ -59,16 +83,16 @@ public class Manifest {
      * @throws IOException when something goes wrong with saving the new manifest to a file
      * @throws IllegalArgumentException if the version is negative or already registered
      */
-    public void addVersion(int version) throws IOException {
+    public void addVersion(int version, Envelope envelope) throws IOException {
         if (version < 0) {
             throw new IllegalArgumentException("KEK version cannot be negative.");
         }
 
-        if (registeredVersions.contains(version)) {
+        if (registeredVersions.containsKey(version)) {
             throw new IllegalArgumentException("Attempted to add a duplicated version to manifest.");
         }
 
-        registeredVersions.add(version);
+        registeredVersions.put(version, envelope);
 
         try {
             saveAll();
@@ -82,8 +106,11 @@ public class Manifest {
     private void saveAll() throws IOException {
         List<String> lines = new ArrayList<>();
 
-        for (int num : registeredVersions) {
-            lines.add(String.valueOf(num));
+        lines.addFirst("formatVersion=" + formatVersion);
+
+        for (int num : registeredVersions.keySet()) {
+            Envelope envelope = registeredVersions.get(num);
+            lines.add(num + ": " + envelope.toBase64());
         }
 
         Path parentDirPath = manifestPath.getParent();

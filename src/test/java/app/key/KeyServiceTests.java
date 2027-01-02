@@ -16,11 +16,8 @@ import javax.crypto.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.InvalidKeyException;
-import java.security.Key;
-import java.security.NoSuchAlgorithmException;
+import java.security.GeneralSecurityException;
 import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 
 public class KeyServiceTests {
@@ -31,25 +28,26 @@ public class KeyServiceTests {
 
     private KeyService keyService;
 
-    void fillDirectory(Path mainDir) throws IOException, NoSuchAlgorithmException {
+    void fillDirectory(Path mainDir) throws IOException, GeneralSecurityException {
         Path keysDirectoryPath = mainDir.resolve("keys");
+        Path manifestPath = mainDir.resolve("manifest");
         Files.createDirectories(keysDirectoryPath);
 
-        Key key0 = KeyGenerator.getInstance("AES").generateKey();
-        Key key10 = KeyGenerator.getInstance("AES").generateKey();
+        Kek kek0 = new Kek(0);
+        Kek kek10 = new Kek(10);
 
-        Path key0Path = keysDirectoryPath.resolve("kek-v0.bin");
-        Path key10Path = keysDirectoryPath.resolve("kek-v10.bin");
+        KekStorage kekStorage = new KekStorage(keysDirectoryPath);
+        Manifest manifest = new Manifest(manifestPath);
 
-        Files.write(key0Path, key0.getEncoded());
-        Files.write(key10Path, key10.getEncoded());
+        kekStorage.saveKey(kek0);
+        manifest.addVersion(0, EnvelopeGenerator.generate(kek0));
 
-        Path manifestPath = mainDir.resolve("manifest");
-        Files.write(manifestPath, List.of("0", "10"));
+        kekStorage.saveKey(kek10);
+        manifest.addVersion(10, EnvelopeGenerator.generate(kek10));
     }
 
     @BeforeEach
-    void setupKeys(@TempDir Path tempDir) throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IllegalBlockSizeException, IOException {
+    void setupKeys(@TempDir Path tempDir) throws GeneralSecurityException, IOException {
         fillDirectory(tempDir);
 
         AppConfig appConfig = AppConfig.builder()

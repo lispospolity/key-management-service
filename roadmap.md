@@ -1,9 +1,6 @@
 # KMS Roadmap
 
 ## Current milestone
-- [ ] manifest format versions for backwards compatibility
-- [ ] manifest DEK for every KEK version to check if the KEK was not tampered with
-
 - [ ] KmsIntegrityValidator or sth like that
 
 - [ ] backup and restore support
@@ -19,6 +16,8 @@
 
 ## Planned
 - [ ] improve Debug class
+- [ ] add more tests for manifest
+- [ ] add "new Dek()" with randomized bytes
 - [ ] add explicit error messages in appConfig when performing Objects.requireNonNull()
 - [ ] incident diagnostics directory 
 - [ ] add a configurable choice to use atomic or not due to some file systems not supporting it

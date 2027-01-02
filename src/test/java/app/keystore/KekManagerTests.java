@@ -1,20 +1,17 @@
 package app.keystore;
 
+import app.key.EnvelopeGenerator;
+import app.key.Kek;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import javax.crypto.KeyGenerator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import java.security.Key;
-import java.security.NoSuchAlgorithmException;
-import java.util.List;
+import java.security.GeneralSecurityException;
 
 public class KekManagerTests {
-    KekManager buildKekManager(Path mainDir) throws IOException {
+    KekManager buildKekManager(Path mainDir) throws IOException, GeneralSecurityException {
         Path keysDirectoryPath = mainDir.resolve("keys");
         Path manifestPath = mainDir.resolve("manifest");
 
@@ -24,30 +21,30 @@ public class KekManagerTests {
         return new KekManager(storage, manifest);
     }
 
-    void fillDirectory(Path mainDir) throws IOException, NoSuchAlgorithmException {
+    void fillDirectory(Path mainDir) throws IOException, GeneralSecurityException {
         Path keysDirectory = mainDir.resolve("keys");
         Files.createDirectories(keysDirectory);
 
-        Key key0 = KeyGenerator.getInstance("AES").generateKey();
-        Key key2 = KeyGenerator.getInstance("AES").generateKey();
-        Key key10 = KeyGenerator.getInstance("AES").generateKey();
+        KekStorage kekStorage = new KekStorage(keysDirectory);
+        Manifest manifest = new Manifest(mainDir.resolve("manifest"));
 
-        Path key0Path = keysDirectory.resolve("kek-v0.bin");
-        Path key2Path = keysDirectory.resolve("kek-v2.bin");
-        Path key10Path = keysDirectory.resolve("kek-v10.bin");
+        Kek kek = new Kek(0);
+        kekStorage.saveKey(kek);
+        manifest.addVersion(kek.getVersion(), EnvelopeGenerator.generate(kek));
 
-        Files.write(key0Path, key0.getEncoded());
-        Files.write(key2Path, key2.getEncoded());
-        Files.write(key10Path, key10.getEncoded());
+        kek = new Kek(2);
+        kekStorage.saveKey(kek);
+        manifest.addVersion(kek.getVersion(), EnvelopeGenerator.generate(kek));
 
-        Path manifestPath = mainDir.resolve("manifest");
-        Files.write(manifestPath, List.of("0", "2", "10"));
+        kek = new Kek(10);
+        kekStorage.saveKey(kek);
+        manifest.addVersion(kek.getVersion(), EnvelopeGenerator.generate(kek));
     }
 
 
 
     @Test
-    void stateCheck_noFolder(@TempDir Path tempDir) throws IOException {
+    void stateCheck_noFolder(@TempDir Path tempDir) throws IOException, GeneralSecurityException {
         KekManager kekManager = buildKekManager(tempDir.resolve("kms-data"));
 
         Assertions.assertNotNull(kekManager.get(0));
@@ -55,7 +52,7 @@ public class KekManagerTests {
     }
 
     @Test
-    void kekCreation_noFolder(@TempDir Path tempDir) throws IOException {
+    void kekCreation_noFolder(@TempDir Path tempDir) throws IOException, GeneralSecurityException {
         KekManager kekManager = buildKekManager(tempDir.resolve("kms-data"));
 
         Assertions.assertNotNull(kekManager.get(0));
@@ -67,7 +64,7 @@ public class KekManagerTests {
     }
 
     @Test
-    void stateCheck_existingKeys(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+    void stateCheck_existingKeys(@TempDir Path tempDir) throws IOException, GeneralSecurityException {
         fillDirectory(tempDir);
         KekManager kekManager = buildKekManager(tempDir);
 
@@ -77,7 +74,7 @@ public class KekManagerTests {
     }
 
     @Test
-    void newestVersion_existingKeys(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+    void newestVersion_existingKeys(@TempDir Path tempDir) throws IOException, GeneralSecurityException {
         int existingKeys_initNewestVersion = 10;
         fillDirectory(tempDir);
         KekManager kekManager = buildKekManager(tempDir);
@@ -89,7 +86,7 @@ public class KekManagerTests {
     }
 
     @Test
-    void kekCreation_existingKeys(@TempDir Path tempDir) throws IOException, NoSuchAlgorithmException {
+    void kekCreation_existingKeys(@TempDir Path tempDir) throws IOException, GeneralSecurityException {
         int existingKeys_initNewestVersion = 10;
         fillDirectory(tempDir);
         KekManager kekManager = buildKekManager(tempDir);

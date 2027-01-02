@@ -1,6 +1,9 @@
 # KMS Roadmap
 
 ## Current milestone
+- [ ] manifest format versions for backwards compatibility
+- [ ] manifest DEK for every KEK version to check if the KEK was not tampered with
+
 - [ ] KmsIntegrityValidator or sth like that
 
 - [ ] backup and restore support
@@ -25,8 +28,6 @@
 - [ ] return Envelope objects from KeyService instead of Base64 strings
     - [ ] move serialization responsibility to the transport layer
     - [ ] update KeyServiceTests
-- [ ] manifest format versions for backwards compatibility
-- [ ] manifest DEK for every KEK version to check if the KEK was not tampered with
 - [ ] gRPC authorization and stuff like that
 - [ ] error.lock
 - [ ] instance.lock
